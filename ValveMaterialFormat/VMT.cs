@@ -172,7 +172,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// SDK sets it on the sky (sky_dx9, sky_hdr_dx9) and on debug wireframe, i.e. surfaces beyond the fog's reach
 		/// or not part of the world at all.</summary>
 		public bool?        NoFog;
-		/// <summary>$halflambert - diffuse is (N·L · 0.5 + 0.5)² rather than max(N·L, 0), which lets light wrap round the
+		/// <summary>$halflambert - diffuse is (N*L * 0.5 + 0.5)^2 rather than max(N*L, 0), which lets light wrap round the
 		/// dark side (CosineTermInternal, common_vs_fxc.h). Every eye material in Black Mesa sets it.</summary>
 		public bool?        HalfLambert;
 
