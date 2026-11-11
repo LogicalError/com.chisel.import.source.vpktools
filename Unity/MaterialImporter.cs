@@ -7,6 +7,13 @@ namespace Chisel.Import.Source.VPKTools
 {
 	public static class MaterialImporter
 	{
+		// Emission that reaches realtime and baked GI (AnyEmissive was renamed in 6000.7)
+#if UNITY_6000_7_OR_NEWER
+		const MaterialGlobalIlluminationFlags kAnyEmissive = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission | MaterialGlobalIlluminationFlags.BakedEmission;
+#else
+		const MaterialGlobalIlluminationFlags kAnyEmissive = MaterialGlobalIlluminationFlags.AnyEmissive;
+#endif
+
 		/// <summary>
 		/// The version of what this builds for a material (<see cref="CreateMaterial"/>,
 		/// <see cref="CreateSkyboxMaterial"/>). Bump it whenever that changes: every material then
@@ -1015,11 +1022,7 @@ namespace Chisel.Import.Source.VPKTools
 			{
 				unityMaterial.EnableKeyword("_EMISSION");
 				unityMaterial.SetFloat("_EMISSION", 1);
-#if UNITY_6000_7_OR_NEWER
-				unityMaterial.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission | MaterialGlobalIlluminationFlags.BakedEmission;
-#else
-				unityMaterial.globalIlluminationFlags = MaterialGlobalIlluminationFlags.AnyEmissive;
-#endif
+				unityMaterial.globalIlluminationFlags = kAnyEmissive;
 			}
 			if (setDetailTextureOn)
 			{
@@ -1182,7 +1185,7 @@ namespace Chisel.Import.Source.VPKTools
 					// self-illum carries no tint, which means Source's "no $selfillumtint means full
 					// strength" has to be spelled out here.
 					unityMaterial.SetColor("_SelfIllumTint", ShaderColor(SelfIllumTintOf(sourceMaterial)));
-					unityMaterial.globalIlluminationFlags = MaterialGlobalIlluminationFlags.AnyEmissive;
+					unityMaterial.globalIlluminationFlags = kAnyEmissive;
 				}
 			}
 
