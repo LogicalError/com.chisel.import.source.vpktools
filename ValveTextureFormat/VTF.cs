@@ -25,9 +25,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// How many mip levels the file actually holds. NOT the same question as TEXTUREFLAGS_NOMIP: vtex
 		/// sets that flag from a `nomip` line in the texture's .txt compile config and writes the full
-		/// chain anyway, so 1028 of the 1309 textures carrying it in this game ship every level. Whether a
-		/// texture HAS mips is this number; the flag is a hint to the engine's binding, and reading it as
-		/// "no mipmaps" left chain-link fences sampling level 0 at every distance.
+		/// chain anyway. Whether a texture HAS mips is this number; the flag is a hint to the engine's
+		/// binding, and reading it as "no mipmaps" would sample level 0 at every distance.
 		/// </summary>
 		public int MipmapCount      { get; private set; }
 		/// <summary>The texels are linear floats, which may run past 1 - how Source stores HDR.</summary>

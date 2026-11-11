@@ -32,14 +32,9 @@ namespace Chisel.Import.Source.VPKTools
 	/// </item>
 	/// </list>
 	/// <para>
-	/// Verified against textures Valve's own vtex compiled by predicting each stored level from level 0:
-	/// 14 levels across two stock HL2 textures, none below 90% agreement on the alpha test, most above 98%.
-	/// </para>
-	/// <para>
-	/// NOTE: Black Mesa's own textures are NOT built this way. Their chains are two-valued at every level
-	/// with alpha coverage that GROWS with distance (fence_alpha: 0.137 -&gt; 0.414), a deliberate alpha-test
-	/// dilation Valve's resampler does not do. So this reproduces Source, not every VTF shipping with the
-	/// game - which is why <see cref="PreserveAlphaCoverage"/> exists as a separate, opt-in step.
+	/// A game's own textures need not be built this way: some ship chains whose alpha coverage grows with
+	/// distance, an alpha-test dilation Valve's resampler does not do. This reproduces Source's resampler, and
+	/// <see cref="PreserveAlphaCoverage"/> is a separate, opt-in step.
 	/// </para>
 	/// </remarks>
 	public static class SourceMipmaps
@@ -51,7 +46,7 @@ namespace Chisel.Import.Source.VPKTools
 		const int kKernelDiameter = 6;
 
 		/// <summary>
-		/// Off resamples every tap through the gamma table, as each level did before (<see cref="ResampleJob"/>): what
+		/// Off resamples every tap through the gamma table (<see cref="ResampleJob"/>): what
 		/// reading level 0 through it once (<see cref="LinearResampleJob"/>) is compared against.
 		/// </summary>
 		internal static bool LinearSourceEnabled = true;
@@ -258,11 +253,10 @@ namespace Chisel.Import.Source.VPKTools
 		/// each level until its coverage matches level 0's, then applies it.
 		/// </para>
 		/// <para>
-		/// This is NOT what Source does - Valve's resampler has no alpha-test step, and that was verified
-		/// against vtex's own output rather than assumed. It is applied only where a material has claimed
-		/// the texture as a cut-out, because Source keeps masks in base alpha far more often than opacity
-		/// ($selfillum, $basealphaenvmapmask, $basemapalphaphongmask, $detail - 2673 opaque materials in
-		/// this game's VMTs), and scaling one of those would corrupt it.
+		/// This is NOT what Source does - Valve's resampler has no alpha-test step. It is applied only where a
+		/// material has claimed the texture as a cut-out, because Source keeps masks in base alpha far more often
+		/// than opacity ($selfillum, $basealphaenvmapmask, $basemapalphaphongmask, $detail), and scaling one of
+		/// those would corrupt it.
 		/// </para>
 		/// </remarks>
 		public static void PreserveAlphaCoverage(Color32[][] levels, float reference)
@@ -291,10 +285,9 @@ namespace Chisel.Import.Source.VPKTools
 				}
 
 				// NEVER REDUCE. Castano's method preserves coverage exactly, which silently assumes coverage
-				// FALLS as levels shrink - true at a 0.5 cutoff, false at a low one. At a 0.1 cutoff on a
-				// chain-link fence, filtering spreads alpha so MORE texels clear the bar each level (0.142
-				// at mip 0 rising to 0.519 by mip 4), and preserving that meant scaling alpha down 6.7x and
-				// fading the fence out faster than doing nothing at all. The property actually wanted is
+				// FALLS as levels shrink - true at a 0.5 cutoff, false at a low one, where filtering spreads
+				// alpha so MORE texels clear the bar each level, and preserving that would fade a fence out
+				// faster than doing nothing at all. The property actually wanted is
 				// "never let the cut-out thin away", so a scale below one is a no-op.
 				scale = Mathf.Max(1.0f, scale);
 				if (scale - 1.0f < 0.01f)

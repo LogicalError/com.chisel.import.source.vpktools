@@ -12,9 +12,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// <para>
 	/// The geometry is IVP's compact surface format, walked the way vphysics walks it: a solid is a tree of
 	/// ledges whose leaves are its convex pieces. Vertices are converted into Source's units and axes and left
-	/// in whatever space studiomdl wrote them - model space, or a bone's space - which each piece records. The
-	/// layout was checked against every .phy that Half-Life 2, its episodes, Lost Coast and Black Mesa ship:
-	/// 11,071 files and 15,404 solids.
+	/// in whatever space studiomdl wrote them - model space, or a bone's space - which each piece records.
 	/// </para>
 	/// </summary>
 	public sealed class PhyFile

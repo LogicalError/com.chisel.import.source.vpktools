@@ -10,7 +10,7 @@ namespace Chisel.Import.Source.VPKTools
     public static class Texture2DHelpers
     {
         /// <summary>
-        /// Off decodes DXT1, DXT3 and DXT5 in managed code only, as before: what the Burst jobs (<see cref="DxtBlockJobs"/>),
+        /// Off decodes DXT1, DXT3 and DXT5 in managed code only: what the Burst jobs (<see cref="DxtBlockJobs"/>),
         /// which take an image whose sides are multiples of 4, are compared against.
         /// </summary>
         internal static bool BurstDecodeEnabled = true;

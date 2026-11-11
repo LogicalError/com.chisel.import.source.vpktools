@@ -21,43 +21,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// built with (<see cref="Texture2DImporter.GeneratedVersion"/>), so a texture change rebuilds
 		/// the materials as well. See <see cref="GeneratedAssetVersion"/>.
 		/// </summary>
-		// 15: $rimlightexponent reaches the shader. Every material built before this carries the shader's default of
-		// 4 however wide its VMT asked to be, so they all have to be rebuilt rather than only the ones that set it.
-		// 16: _AlphaToMask, so an alpha-tested edge resolves against the multisample coverage mask
-		// (DrawsWithAlphaToCoverage). The property defaults to 0, which is the state every material built before this
-		// one has, so they rebuild rather than silently keeping the hard edge.
-		// 17: _AlphaToMask and _NoFog reach the SOURCE shaders. Both were written in ApplyURPFallbackSurfaceState,
-		// which CreateMaterial only reaches when there is NO Source shader for the VMT - it returns at the
-		// CreateSourceShaderMaterial call well before it. So on the 1262 materials that use our own shaders, the two
-		// shaders that declare these properties, neither was ever set: $nofog did nothing at all, and v16 rebuilt
-		// every material without writing the mask it was bumped for. They are set in ApplySourceBlendState now,
-		// which is that path's surface state. A v16 stamp therefore means "rebuilt, but still wrong", which is why
-		// this is a bump and not a correction in place.
-		// 18: _OpaqueAlpha, so a plain opaque surface writes 1 into the frame's alpha instead of whatever mask its
-		// base texture carries. Every material built before this exports that mask, and ~2200 of them hold values
-		// low enough to read as "do not fog me".
-		// 19: EyeRefract exists, and the VMT parser no longer loses a key. Neither is a change to what a
-		// material is BUILT from, which is why this was missed: Chisel/Source/EyeRefract is found by name at
-		// build time, so a material built before the shader existed keeps the URP/Lit fallback it resolved to
-		// then and draws every eye white; and a material whose VMT put two key/value pairs on one line lost
-		// the second one to TextParser until 0d291af, so it kept the empty slot it was built with. A reimport
-		// changed neither, because both were stamped current at 18 - the generator changed underneath a stamp
-		// that did not. Any new SHADER is a material version bump for exactly this reason.
-		// 20: $bumpmap slots are filled again. 329 of the 624 materials whose VMT names one had _BumpMap bound
-		// to nothing, with the converted .png sitting on disk - see Texture2DImporter.MarkAsNormalMap for the
-		// cubemap shape behind it. Every one of those materials has to be rebuilt to pick the texture up, and
-		// to enable _NORMALMAP with it: the keyword is set from the texture, so a null one left the whole bump
-		// path compiled out of the variant, and assigning the texture by hand afterwards did nothing.
-		// 21: eye materials gain their cornea cubemap (_EnvMap + _ENVMAP, which EnvMapOf had turned away) and
-		// $halflambert, and _EyeballRadius is written in metres. Also clears the dead _ENVMAPFROMPROBES_ON that
-		// [Toggle] left in every material's m_InvalidKeywords before 7e598b6, since a rebuild copies a fresh
-		// material over the asset, keywords and all.
-		// 22: no material is written with DontUnloadUnusedAsset any more. Every builder set it on the material it made,
-		// and it is a serialized flag: 6,844 .mat files carried "m_ObjectHideFlags: 32", so every material ever loaded,
-		// in any session, stayed loaded with its textures (3.8 GB of them, unheld, in one census). URP fallback
-		// materials are written as URP's own validation leaves them (ValidateAsTheShaderInspectorDoes), which it
-		// otherwise did to them after the import, unsaved, for the next SaveAssets to write. And each material carries
-		// a hash of itself as written (WrittenHash), so one changed after it was written is put right at its next import.
+		// A new Source SHADER is a bump too: a material resolves its shader by name when it is built.
 		public static readonly (string generator, int version) GeneratedVersion = ("material", 22);
 
 		public static Material Import(GameResources gameResources, VMT sourceMaterial, string outputPath, bool isSprite = false)
@@ -85,7 +49,7 @@ namespace Chisel.Import.Source.VPKTools
 			return foundAsset;
 		}
 
-		// Said once per editor session, whatever the number of materials it happens to
+		// Said once per editor session, however many materials it applies to
 		static bool s_SaidStampedTheSlowWay;
 
 		/// <summary>
@@ -173,9 +137,9 @@ namespace Chisel.Import.Source.VPKTools
 		/// destroys the built one.
 		/// <para>
 		/// The whole serialized material is copied, so the asset ends up exactly as a fresh import would
-		/// write it. Copying it field by field did not: the <c>renderQueue</c> getter answers the shader's
-		/// queue when the material has none of its own, so assigning it turned every "from shader" (-1)
-		/// material into a fixed 2000 - found by rebuilding real materials in place and diffing them.
+		/// write it, which copying it field by field would not: the <c>renderQueue</c> getter answers the
+		/// shader's queue when the material has none of its own, so assigning it would turn every "from
+		/// shader" (-1) material into a fixed queue.
 		/// Only the main object is written, so sub-assets of the .mat, such as ChiselSurfaceMetadata,
 		/// survive.
 		/// </para>
@@ -214,7 +178,7 @@ namespace Chisel.Import.Source.VPKTools
 			var name = existing.name;
 			UnityEditor.EditorUtility.CopySerialized(rebuilt, existing);
 			existing.name = name;
-			// However older code pinned it: an asset is unloaded when nothing uses it, and reloaded when used
+			// Never pinned: an asset is unloaded when nothing uses it, and reloaded when used
 			existing.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
 			UnityEditor.EditorUtility.SetDirty(existing);
 			UnityEditor.AssetDatabase.SaveAssetIfDirty(existing);
@@ -1040,9 +1004,9 @@ namespace Chisel.Import.Source.VPKTools
 			//unityMaterial.enableInstancing
 
 			// What URP itself makes of these properties: the keywords, blend state, queue and passes they call for. Left to
-			// URP, its postprocessor did it to a new material after the import, in memory, for the next SaveAssets to
-			// write (37 materials found rewritten after their stamp), and a rebuilt one, which it leaves alone, kept
-			// what is written here: the same VMT came out two ways.
+			// URP, its postprocessor does it to a new material after the import, in memory, for the next SaveAssets to
+			// write, while a rebuilt one, which it leaves alone, keeps what is written here: the same VMT would come out
+			// two ways.
 			ValidateAsTheShaderInspectorDoes(unityMaterial);
 			return unityMaterial;
 		}
@@ -1086,8 +1050,7 @@ namespace Chisel.Import.Source.VPKTools
 				Texture2DImporter.MarkAsAlphaTested(mainTexture, alphaTestReference);
 
 			// EyeRefract. An eye material names no $basetexture at all - $iris carries the iris, the pupil
-			// AND the sclera - so the line above found nothing and, before Chisel/Source/EyeRefract
-			// existed, every eye in the game fell through to a base-texture shader and drew pure white.
+			// AND the sclera - so the line above found nothing.
 			if (unityMaterial.HasProperty("_Iris"))
 			{
 				SetMaterialTexture(gameResources, unityMaterial, "_Iris", sourceMaterial.IrisTextureName);
@@ -1102,12 +1065,10 @@ namespace Chisel.Import.Source.VPKTools
 				// In Source this is a WORLD-space radius, used for one thing only: ray-tracing the eye as a sphere
 				// (IntersectRaySphere, eye_refract_ps2x.fxc:187) when $raytracesphere is on. It plays no part in the
 				// iris projection, which comes from the model's eyeball (ModelImporter.EyeProjection). So it goes
-				// over in world units - metres here - to be right for whatever reads it. Every eye in Black Mesa
-				// sets $raytracesphere 0, and the ray trace is not ported.
+				// over in world units - metres here - to be right for whatever reads it. The ray trace is not ported.
 				if (sourceMaterial.EyeballRadius.HasValue)
 					SetFloatIfPresent(unityMaterial, "_EyeballRadius", sourceMaterial.EyeballRadius.Value * SourceEngineUnits.VmfInvMeters);
-				// The eye's diffuse light wraps round its dark side (CosineTermInternal); all 8 of the game's eye
-				// materials set it.
+				// The eye's diffuse light wraps round its dark side (CosineTermInternal).
 				SetFloatIfPresent(unityMaterial, "_HalfLambert", sourceMaterial.HalfLambert == true ? 1.0f : 0.0f);
 				// The cornea's $envmap is ApplySourceEnvMap's, below - it owns _ENVMAP and would switch it off again.
 				if (sourceMaterial.Dilation.HasValue)
@@ -1297,9 +1258,8 @@ namespace Chisel.Import.Source.VPKTools
 
 			// $phong is a separate, additive highlight and the shader reproduces it directly: masked
 			// per-pixel and shaped by $phongfresnelranges, so it is weak head-on and blooms at
-			// grazing angles. That shaping is not optional detail - 1913 of the 1923 materials in
-			// this game that set $phong also set $phongfresnelranges, and without it every one of
-			// them reads as lit from all directions at once.
+			// grazing angles. That shaping is not optional detail: nearly every $phong material sets
+			// $phongfresnelranges, and without it the highlight reads as lit from all directions at once.
 			unityMaterial.EnableKeyword("_PHONG");
 			unityMaterial.SetColor("_SpecColorTint", ShaderColor(PhongTintOf(sourceMaterial)));
 			unityMaterial.SetFloat("_PhongBoost", sourceMaterial.PhongBoost ?? 1.0f);
@@ -1497,11 +1457,9 @@ namespace Chisel.Import.Source.VPKTools
 		{
 			unityMaterial.DisableKeyword("_ENVMAP");
 
-			// EyeRefract's cornea reflection. EnvMapOf knows only the *Generic shaders and turned every eye's $envmap
-			// away, so no eye had ever reflected anything. Source's EyeRefract takes a named cubemap straight, scaled
-			// by $glossiness (eye_refract_ps2x.fxc:396), with none of the Generic rules. All 8 eye materials in the
-			// game name one ("models/<character>/eye-reflection-cubemap-"). env_cubemap is not handled: no eye uses
-			// it, and this shader has no probe lookup.
+			// EyeRefract's cornea reflection, outside EnvMapOf's *Generic rules: Source's EyeRefract takes a named
+			// cubemap straight, scaled by $glossiness (eye_refract_ps2x.fxc:396). env_cubemap is not handled: this
+			// shader has no probe lookup.
 			if (unityMaterial.HasProperty("_Iris"))
 			{
 				var eyeEnvMap = sourceMaterial.EnvMapTextureName?.Trim();
@@ -1609,7 +1567,7 @@ namespace Chisel.Import.Source.VPKTools
 			return SourceVertexColor.None;
 		}
 
-		// The shaders take these as 0/1 floats rather than keywords (see ChiselSourceGeneric.cginc), with a
+		// The shaders take these as 0/1 floats rather than keywords (see ChiselSourceGenericInput.hlsl), with a
 		// single keyword for "there is a second layer".
 		private static void ApplySourceVertexColor(GameResources gameResources, Material unityMaterial, VMT sourceMaterial)
 		{
@@ -1768,16 +1726,14 @@ namespace Chisel.Import.Source.VPKTools
 		/// <remarks>
 		/// <para>
 		/// A deliberate deviation from Source. Source gates alpha to coverage on its own key, $allowalphatocoverage, which most
-		/// $alphatest materials do not set - not even the chain-link fences whose stair-stepped edges are what prompted the
-		/// work. Following the key faithfully would therefore leave the complaint unanswered on the materials it was made
-		/// about, so every alpha-tested material gets it. Valve's key exists because the feature cost something on 2004
-		/// hardware and was not always available; it is free and universal on ours.
+		/// $alphatest materials do not set, chain-link fences included, so every alpha-tested material gets it instead.
+		/// Valve's key exists because the feature cost something on 2004 hardware and was not always available; it is free
+		/// and universal now.
 		/// </para>
 		/// <para>
 		/// It is a uniform rule and not a classification: nothing here decides what KIND of surface a material is, so
 		/// there is no judgement to be wrong about on another map. It also does nothing at all unless the camera is
-		/// multisampling - URP only turns the render state on through _AlphaToMaskAvailable when it is, and this
-		/// project multisamples at 4x.
+		/// multisampling - URP only turns the render state on through _AlphaToMaskAvailable when it is.
 		/// </para>
 		/// <para>
 		/// URP gates it on the surface being OPAQUE as well as clipped, because a translucent surface's alpha is its
@@ -1813,8 +1769,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// Whether $phongalbedotint actually colours the highlight. Source honours it only alongside a
 		/// $phongexponenttexture - the green channel is the mix - and only while no $phongtint has
-		/// already claimed the tint. 578 of this game's materials set it without such a texture, where
-		/// it does nothing at all, and tinting those would be a change the game never makes.
+		/// already claimed the tint. Without such a texture it does nothing at all, and tinting with it
+		/// would be a change the game never makes.
 		/// </summary>
 		internal static bool PhongAlbedoTintApplies(VMT sourceMaterial)
 		{
@@ -1828,8 +1784,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// shader, and picks that shader only when the material also has a $bumpmap - unless
 		/// $basemapalphaphongmask or a $lightwarptexture asks for it anyway (WantsSkinShader,
 		/// vertexlitgeneric_dx9_helper.cpp). Otherwise it draws plain VertexLitGeneric, which has no
-		/// highlight: 77 of this game's materials set $phong that way. LightmappedGeneric keeps its phong
-		/// as before - the SDK's has none, and the game's own shaders are not public - and UnlitGeneric has
+		/// highlight, whatever $phong says. LightmappedGeneric draws its phong - the SDK's has none, and
+		/// the game's own shaders are not public - and UnlitGeneric has
 		/// no lighting to add a highlight to.
 		/// </summary>
 		internal static bool DrawsPhong(VMT sourceMaterial)
@@ -2054,7 +2010,7 @@ namespace Chisel.Import.Source.VPKTools
 			if (material.HasProperty(propertyName))
 				return propertyName;
 
-			// The Source importer historically uses _MainTex, while stock URP uses _BaseMap.
+			// The Source shaders use _MainTex, while stock URP uses _BaseMap.
 			if (propertyName == "_MainTex" && material.HasProperty("_BaseMap"))
 				return "_BaseMap";
 			if (propertyName == "_BaseMap" && material.HasProperty("_MainTex"))
@@ -2104,7 +2060,7 @@ namespace Chisel.Import.Source.VPKTools
 			}
 
 			// What this slot makes of the texture, so one written now is imported once, already as that; one that exists
-			// is claimed below, as before (both leave it the same)
+			// is claimed below (both leave it the same)
 			var claim = isNormalMap ? TextureClaim.AsNormalMap(selfShadowed)
 					  : IsColorSlot(material, materialPropertyName) ? TextureClaim.AsColor
 					  : default;
@@ -2117,8 +2073,7 @@ namespace Chisel.Import.Source.VPKTools
 			{
 				// A texture the VMT names but that cannot be imported would otherwise go unsaid, and
 				// Unity binds WHITE for an unset texture - so the material comes out as a white surface with
-				// nothing anywhere saying why. It looks like a shader bug and it is not one. Some of these name
-				// textures that are in no VPK at all. Saying so makes the difference visible.
+				// nothing anywhere saying why. Some of these name textures that are in no VPK at all.
 				if (warnIfMissing)
 					Debug.LogWarning($"Material '{material.name}' names texture '{textureName}' for " +
 									 $"{materialPropertyName}, which could not be imported - the slot will " +

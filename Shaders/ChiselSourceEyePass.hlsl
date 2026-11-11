@@ -5,8 +5,7 @@
 //
 // The thing to know before reading any of it: an eye material has NO $basetexture. Its colour comes from
 // $Iris, and Valve's own comment at the combine calls that "Unlit iris, pupil, and sclera color" - the
-// white of the eye is in that texture too. That is why an EyeRefract material fell through to URP/Lit and
-// came out pure white: the fallback looked for a base texture and there has never been one.
+// white of the eye is in that texture too.
 //
 // The original combine, which this follows:
 //     result.rgb  = cIrisColor.rgb
@@ -18,8 +17,7 @@
 // WHAT IS APPROXIMATED, and why. Source projects the iris onto the eyeball with $IrisU/$IrisV and takes the
 // surface normal from the sphere centre $EyeOrigin - and the client rewrites all three every frame from the
 // eye attachment, which is how an eye tracks what it is looking at. An imported scene has no such runtime,
-// so the projection is frozen at the pose the model was authored in: an eye looking straight ahead. A static
-// eye is the honest result, not a bug.
+// so the projection is frozen at the pose the model was authored in: an eye looking straight ahead.
 //
 // It is NOT frozen at a guess, though. The planes come from the model's own eyeball - mstudioeyeball_t
 // (studio.h:1240) gives its centre, up and forward vectors and radius in the eye bone's space - resolved at
@@ -175,7 +173,7 @@ void AccumulateSourceEyeLight(Light light, float3 bentNormal, float3 irisTangent
 	half3 radiance = light.color * (light.distanceAttenuation * light.shadowAttenuation);
 	float3 L = light.direction;          // toward the light, as PixelShaderGetLightVector's is
 
-	// CosineTermInternal: half-Lambert when the material asks for it, which every eye in the game does
+	// CosineTermInternal: half-Lambert when the material asks for it
 	float nDotL = dot(bentNormal, L);
 	half cosine = (_HalfLambert > 0.5h) ? (nDotL * 0.5 + 0.5) * (nDotL * 0.5 + 0.5) : saturate(nDotL);
 	sum.vertexLight += radiance * cosine;
@@ -225,9 +223,7 @@ half4 SourceEyeFragment(Varyings input) : SV_Target
 	T = (dot(T, T) > 1e-20) ? normalize(T) : normalize(cross(float3(0, 1, 0), N) + float3(1e-5, 0, 0));
 	// B is orthonormal as Valve's is and runs along INCREASING v, which on the importer's uv is UP the eye - where
 	// Valve's own B points. Valve's is cross(N, T) (vs20:142), but the same cross product in Unity's left-handed
-	// world comes out mirrored, pointing down, so the direction is taken from the uv instead of trusted. The cornea
-	// texture agrees: across eye-cornea R rises toward larger u (25 at the left, 230 at the right) and G toward the
-	// file's top row, larger v (24 at the bottom, 232 at the top) - a convex dome in this frame.
+	// world comes out mirrored, pointing down, so the direction is taken from the uv instead of trusted.
 	float3 B = cross(N, T);
 	B *= (dot(B, gradientV) < 0.0) ? -1.0 : 1.0;
 
@@ -243,9 +239,7 @@ half4 SourceEyeFragment(Varyings input) : SV_Target
 	// texture. That mirror is the "Need to flip x...not sure why" - with the flip both axes agree, and what they
 	// agree on is to move the iris sample ALONG the view ray's tangential direction, away from the viewer. The iris
 	// reads as a layer recessed under the cornea, and its deepest part, the pupil, slides toward whoever is looking.
-	// This frame is (+u, +v), so the same result is sphereUv + parallax on both axes and no flip. (Subtracting it
-	// here, as this port first did, slid the pupil away from the viewer; subtracting with Valve's flip squashed it
-	// into a vertical slit, one axis each way.)
+	// This frame is (+u, +v), so the same result is sphereUv + parallax on both axes and no flip.
 	float2 parallax = (tangentView.xy * cornea.b * _ParallaxStrength) / (1.0 - tangentView.z);
 	float2 irisUv = sphereUv + parallax;
 	// The noise moves half as far the OTHER way - Valve's vSphereUv + parallax * 0.5, in its mirrored frame - which

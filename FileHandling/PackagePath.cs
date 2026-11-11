@@ -57,8 +57,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// Where a model's shared animation goes, which is deliberately NOT alongside the models.
 		/// <para>
-		/// Animation-only models are by far the slowest thing this importer writes - one of them is
-		/// 462 sequences over 56 bones - and they are shared, so re-importing a character has no
+		/// Animation-only models are by far the slowest thing this importer writes, and they are
+		/// shared, so re-importing a character has no
 		/// reason to regenerate them. Keeping them in their own tree means the models can be deleted
 		/// and rebuilt without taking the animation with them.
 		/// </para>

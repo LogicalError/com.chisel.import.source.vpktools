@@ -4,9 +4,8 @@
 // The UniversalGBuffer pass: an opaque Source surface laid down for URP's deferred lighting, which lights it as the
 // forward pass does (ChiselSourceGenericLitPass.hlsl).
 //
-// Kept but not drawn while the project renders Forward+ (ChiselURP_Renderer m_RenderingMode 2): URP draws
-// UniversalForward for opaque and never reaches this pass. Under Deferred+ it is the other way round and this is the
-// only thing that draws them. It is compiled with every shader change so that it cannot rot silently.
+// Under Forward+ URP draws UniversalForward for opaque materials and never reaches this pass; under Deferred+ it
+// is the other way round and this is the only thing that draws them.
 //
 // What does not survive a switch to Deferred+:
 // - The fog's alpha mark. Our fog is a screen-space pass that reads the camera colour's alpha: 0 means "do not fog

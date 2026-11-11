@@ -13,12 +13,6 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 	/// is not about a single axis, and it is wrong in a way that looks like "the animation is subtly
 	/// broken" rather than like an error.
 	/// </para>
-	/// <para>
-	/// Which of the two readings of "XYZ" FBX means was settled by measurement, not by reasoning:
-	/// the round-trip test exports a rotated node, has Unity import it back and compares a known
-	/// corner. Self-consistency between the two functions here is not evidence - they agreed with
-	/// each other perfectly while disagreeing with FBX.
-	/// </para>
 	/// </summary>
 	internal static class FbxEuler
 	{

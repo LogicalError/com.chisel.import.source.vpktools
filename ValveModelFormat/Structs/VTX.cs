@@ -397,7 +397,7 @@ namespace Chisel.Import.Source.VPKTools
 		public int    MaxBonesPerVert;
 
 		public int    CheckSum;   // must match checkSum in the .mdl
-		public int    NumLods;    // garymcthack - this is also specified in ModelHeader_t and should match
+		public int    NumLods;    // also specified in ModelHeader_t, and should match
 			
 		public MaterialReplacementHeader[]	MaterialReplacementHeaders;
 		public BodyPartHeader[]				BodyPartHeaders;

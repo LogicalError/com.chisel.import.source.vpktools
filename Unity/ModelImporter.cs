@@ -93,16 +93,8 @@ namespace Chisel.Import.Source.VPKTools
 				// and a model with no skeleton of its own still plays its default sequence on its single bone.
 				// Unity poses a skinned model from its animation by itself, but a single-bone model is imported
 				// as a plain mesh, so that bone's default pose has to go into the vertices here - or the mesh
-				// sits at its reference pose instead of where the level was laid out against it
-				// (props_canteen/soda_machine and props_vehicles/inbound_tram_door: +90 degrees about Source Z;
-				// props_vehicles/cargo_tram_02 and props_office/office_phone: 120 degrees, a cyclic swap of the
-				// axes). It is the identity for every model whose default pose is its reference pose, which is
-				// most of them.
-				//
-				// This replaces ApplyHullAxisRotation, which compared the vertex bounds with the studiohdr hull
-				// and permuted the axes to match. For the phone that permutation was exactly this rotation,
-				// found through its side effect on the bounds; and it had to refuse every model whose rotation
-				// swaps two axes as though it were a mirror, which a 90 degree turn is not.
+				// sits at its reference pose instead of where the level was laid out against it. It is the
+				// identity for every model whose default pose is its reference pose, which is most of them.
 				if (sourceRestPose != Matrix4x4.identity)
 				{
 					for (int i = 0; i < vertices.Length; i++)
@@ -147,14 +139,10 @@ namespace Chisel.Import.Source.VPKTools
 				{
 					for (int i = 0; i < tangents.Length; i++)
 					{
-						// GOTCHA: MultiplyVector takes a Vector3, so a Vector4 argument converts
-						//		   down (dropping w) and the Vector3 result converts back up with
-						//		   w = 0 - both implicitly, so it compiles and reads as correct.
-						//		   w is Source's tangent-space handedness, and Unity builds the
-						//		   bitangent as cross(normal, tangent.xyz) * tangent.w, so losing
-						//		   it left every imported mesh with a zero bitangent and no usable
-						//		   tangent frame. Carry the direction through here; w is recovered
-						//		   below, once the triangles exist to derive it from.
+						// MultiplyVector takes a Vector3, so a Vector4 argument converts down (dropping w) and the result
+						// converts back with w = 0, both implicitly. w is Source's tangent-space handedness, which Unity's
+						// bitangent needs (cross(normal, tangent.xyz) * tangent.w), so only the direction is carried through
+						// here; w is recovered below, once the triangles exist to derive it from.
 						var direction = transformation.MultiplyVector(tangents[i]).normalized;
 						tangents[i] = new Vector4(direction.x, direction.y, direction.z, tangents[i].w);
 					}
@@ -280,12 +268,9 @@ namespace Chisel.Import.Source.VPKTools
 		/// Models are written out as FBX and then imported by Unity's own model importer, rather than
 		/// built directly as prefabs.
 		/// <para>
-		/// The prefab route could not express what a model actually is. LOD groups had to be assembled
-		/// by hand, meshes and clips had to be bolted on as sub-assets of the prefab (which is why it
-		/// had to be saved two and three times over), and animation had nowhere to live that Unity's
-		/// animation tooling could see. Going through a model file instead means Unity builds the LOD
-		/// group, the avatar and the clips itself, from a file that can be reimported, inspected and
-		/// swapped out - the same as any other model in the project.
+		/// Going through a model file means Unity builds the LOD group, the avatar and the clips itself,
+		/// from a file that can be reimported, inspected and swapped out - the same as any other model in
+		/// the project - where a prefab would need them assembled by hand as sub-assets.
 		/// </para>
 		/// </summary>
 		public const string kModelExtension = ".fbx";
@@ -305,20 +290,6 @@ namespace Chisel.Import.Source.VPKTools
 		/// </list>
 		/// When unsure which one a change falls under, bump AnimationVersion: it rebuilds both.
 		/// </summary>
-		// 5: an empty material slot no longer renumbers the submeshes after it (FbxExporter.CollectMaterials).
-		// Every model exported before this that had one is wearing shifted materials, with its last submesh drawn
-		// by Unity's white default, so they all have to be written again rather than only the ones anyone noticed.
-		// 6: eyeball meshes carry an iris uv in uv2 (EyeProjection), and mstudiomodel_t is stepped by its real 148
-		// bytes rather than 124 - which made every bodypart after its first model readable, so the loop now says
-		// out loud that it takes model 0. Every model with eyes has to be written again to gain the uv.
-		// 7: that uv spans the eyeball's IRIS SIZE rather than its radius, which is a different number per model
-		// and was drawing every iris too small.
-		// 8: an eyeball vertex's normal points out from the eye's centre, as Source computes it per vertex,
-		// instead of the mesh's own - which on these ten-triangle bands is not the sphere's.
-		// 9: the iris uv's v runs up the eye. It ran down, which is Source's own D3D convention unflipped, so every
-		// eye wore its iris and cornea textures upside down.
-		// animation 2: model files and shared animation files are written in FBX's binary form (FbxDocument.BinaryEnabled),
-		// which every one of them is written again in once.
 		internal static readonly (string generator, int version) ModelVersion     = ("model", 9);
 		internal static readonly (string generator, int version) AnimationVersion = ("animation", 2);
 
@@ -713,7 +684,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// The prefabs of model files just imported: each file's, then a variant over it for each further skin - every variant
 		/// of every file saved in ONE asset-editing block, where each SaveAsPrefabAsset was a refresh of its own.
 		/// Inside the block a variant is written, not imported, so each
-		/// is loaded once the block has ended. A skin a variant could not be made for is null, as before.
+		/// is loaded once the block has ended. A skin a variant could not be made for is null.
 		/// </summary>
 		internal static GameObject[][] SaveSkinVariants(IReadOnlyList<SkinnedFile> files)
 		{
@@ -774,9 +745,7 @@ namespace Chisel.Import.Source.VPKTools
 		// two tables are aligned slot for slot - so a variant is built by swapping one material
 		// for the other wherever it appears, not by finding each renderer by name. Names do not
 		// survive the model file: when a file has a single top-level node, Unity folds that node
-		// into the file's root and renames it after the file, so './traffic_warninglight
-		// +studio[0]' comes back as 'traffic_warninglight', every lookup missed, and every skin
-		// variant of every such model silently kept the default skin's materials.
+		// into the file's root and renames it after the file.
 		static void ApplySkinVariant(GameObject instance, MdlMaterialTable fromSkin, MdlMaterialTable toSkin)
 		{
 			if (instance == null || fromSkin?.unityMaterials == null || toSkin?.unityMaterials == null)
@@ -825,19 +794,6 @@ namespace Chisel.Import.Source.VPKTools
 								 "replaces them differently; the variant uses the first slot's replacement for both");
 		}
 
-		/// <summary>
-		/// Builds the bone hierarchy of a model as Transforms.
-		/// <para>
-		/// Shared by the two kinds of model file Source has: one with a mesh, and one with nothing but
-		/// a skeleton and animation, which is how the game shares a set of animations across every
-		/// character that uses the same rig. Both need the identical skeleton - that is the whole
-		/// basis on which the shared animation applies to the character.
-		/// </para>
-		/// <para>
-		/// Returns null for a model with one bone or none. Source gives every model at least one bone
-		/// whether or not it is skinned, so a single bone means "not really a skeleton".
-		/// </para>
-		/// </summary>
 		/// <summary>
 		/// The plane pair Source projects an eyeball's iris with, resolved once per eyeball into the model's own
 		/// space so it can be evaluated per vertex.
@@ -907,16 +863,10 @@ namespace Chisel.Import.Source.VPKTools
 					left = Vector3.Cross(up, Vector3.forward);      // degenerate up/forward: keep a usable pair
 
 				// What the texture spans is the IRIS, not the eyeball. IrisScale is 1 / the iris size at the end
-				// of the QC's eyeball command, and it is an independent number: across the 40 models in the game
-				// with eyes, a radius of 0.5 appears with iris sizes of 0.63, 0.73, 0.83, 1.0 and 1.5, and the
-				// ichthyosaur pairs radius 3.575 with 6.0. Spanning 2 * radius instead drew every iris too small
-				// by a different factor per model - 1.26x on a scientist, 1.68x on the ichthyosaur, 2x on an
-				// alien grunt.
+				// of the QC's eyeball command, a number independent of the radius.
 				//
 				// Twice the iris size, because this is Source's SPHERE uv: the cornea's uv spans the iris size
-				// itself and vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc:205). That puts the iris
-				// disc - uv radius 0.2, by Valve's own note - at half the eyeball's width on a scientist, which
-				// is about where a human iris is.
+				// itself and vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc:205).
 				var span = (eyeball.IrisScale > 1e-6f) ? 2.0f / eyeball.IrisScale
 													   : 2.0f * Mathf.Max(eyeball.Radius, 1e-4f);
 				return new EyeProjection(origin, left.normalized, up, span);
@@ -954,6 +904,19 @@ namespace Chisel.Import.Source.VPKTools
 			}
 		}
 
+		/// <summary>
+		/// Builds the bone hierarchy of a model as Transforms.
+		/// <para>
+		/// Shared by the two kinds of model file Source has: one with a mesh, and one with nothing but
+		/// a skeleton and animation, which is how the game shares a set of animations across every
+		/// character that uses the same rig. Both need the identical skeleton - that is the whole
+		/// basis on which the shared animation applies to the character.
+		/// </para>
+		/// <para>
+		/// Returns null for a model with one bone or none. Source gives every model at least one bone
+		/// whether or not it is skinned, so a single bone means "not really a skeleton".
+		/// </para>
+		/// </summary>
 		public static MdlSkeleton BuildSkeleton(MDL mdlHeader)
 		{
 			if (mdlHeader?.Bones == null || mdlHeader.Bones.Length <= 1)
@@ -1004,18 +967,9 @@ namespace Chisel.Import.Source.VPKTools
 		{
 			// A bone transform is LOCAL - it maps its own space into its parent's - so converting it
 			// between coordinate systems is a similarity transform, S * m * inverse(S), not S * m.
-			// Leaving the inverse out leaves S itself sitting in the result: every bone came out with
-			// a localScale of (-0.019, -0.019, -0.019), which is mirrored and 52x too small, and
-			// because a bone inherits its parents' scale that compounded to 2e-21 by the eleventh
-			// joint. Decompose was being handed a matrix whose rotation part had determinant
-			// -0.000007 and had to invent a rotation and a negative scale to explain it.
-			//
-			// This survived for as long as models were built as prefabs because bindposes are derived
-			// from these very transforms: at the bind pose bones[i].localToWorld * bindposes[i] is the
-			// identity whatever the bones say, so the mesh rendered exactly as authored and nothing
-			// looked wrong. Writing the bones into a model file and letting Unity rebuild the skin
-			// from them is what made it visible - tiny, mirrored, and collapsed to a line on anything
-			// with a deep hierarchy.
+			// Leaving the inverse out would leave S itself in the result: a mirrored, shrunken scale on
+			// every bone, compounding down the hierarchy. Bindposes derived from the same transforms
+			// hide that in a prefab; a model file, from which Unity rebuilds the skin, does not.
 			position = SourceEngineUnits.VmfSourceToUnity.MultiplyPoint(sourcePosition);
 
 			// S is an axis swizzle times a uniform scale. The scale cancels against its own inverse,
@@ -1024,8 +978,7 @@ namespace Chisel.Import.Source.VPKTools
 			var swizzle = SourceEngineUnits.VmfSwizzle;
 			rotation = (swizzle * Matrix4x4.Rotate(sourceRotation) * swizzle).rotation;
 
-			// Source has no per-bone scale, and there is none left over now that the conversion is a
-			// similarity transform.
+			// Source has no per-bone scale, and the similarity transform leaves none over.
 			scale = Vector3.one;
 		}
 
@@ -1050,8 +1003,8 @@ namespace Chisel.Import.Source.VPKTools
 			if (mdlBytes == null)
 				return null;
 
-			// Most of Black Mesa's animation is inside the .mdl, but the big shared NPC sets live in
-			// a companion .ani that the model names.
+			// Most animation is inside the .mdl, but a model can keep the rest in a companion .ani
+			// that it names.
 			byte[] aniBytes = null;
 			if (!string.IsNullOrEmpty(header.AnimblocksName))
 			{
@@ -1139,17 +1092,14 @@ namespace Chisel.Import.Source.VPKTools
 		/// a skeleton and takes but no geometry.
 		/// <para>
 		/// Source's <c>$includemodel</c> points a character at a separate model file that contains
-		/// nothing but sequences, so that every character on the same rig plays from one set. In Black
-		/// Mesa this is where most of the animation actually is: only 47 of 14,351 models use
-		/// <c>$includemodel</c>, but the files they point at are the big ones -
-		/// models/humans/male_choreo.mdl alone holds 526 sequences and is included by 9 models.
-		/// Exporting them once, rather than baking them into every character that uses them, is the
-		/// difference between 526 clips and around 4,700.
+		/// nothing but sequences, so that every character on the same rig plays from one set, and these
+		/// are the large ones. Exporting them once, rather than baking them into every character that
+		/// uses them, keeps the clip count down.
 		/// </para>
 		/// <para>
-		/// The skeletons match (measured across every include in the game: every bone an animation
-		/// model uses exists in the models that include it), which is what lets Unity play a clip from
-		/// one of these files on a character imported from another.
+		/// The skeletons match - every bone an animation model uses exists in the models that include
+		/// it - which is what lets Unity play a clip from one of these files on a character imported
+		/// from another.
 		/// </para>
 		/// </summary>
 		static void ImportIncludedAnimations(GameResources gameResources, SourceModel model)
@@ -1351,7 +1301,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// </summary>
 		internal static bool FbxOffThreadEnabled = true;
 
-		// Said once per editor session, whatever the number of models it happens to
+		// Said once per editor session, however many models it applies to
 		static bool s_SaidRepaired;
 
 		/// <summary>
@@ -1366,8 +1316,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// </para>
 		/// <para>
 		/// False, with nothing written, when there is no template yet or a material is not an asset of its own: the slow
-		/// way does it, as before. An import that did not come out as written is put right through the importer, and said
-		/// once.
+		/// way does it. An import that did not come out as written is put right through the importer, and said once.
 		/// </para>
 		/// </summary>
 		internal static bool ImportOnce(string assetPath, FbxExporter.Result exported, int lodCount, params (string generator, int version)[] versions)
@@ -1526,8 +1475,7 @@ namespace Chisel.Import.Source.VPKTools
 				return;
 
 			// The normals and tangents in the file are the ones studiomdl authored, carrying the
-			// model's own smoothing. Letting Unity recalculate them throws that away and reintroduces
-			// exactly the seams this importer went to some trouble to remove.
+			// model's own smoothing, which letting Unity recalculate them throws away.
 			importer.importNormals  = ModelImporterNormals.Import;
 			importer.importTangents = ModelImporterTangents.Import;
 
@@ -1713,9 +1661,6 @@ namespace Chisel.Import.Source.VPKTools
 			}
 		}
 
-		/// <returns>The animation clips created for this model. They are referenced by the
-		/// Animation components on the prefab but are not assets yet, so the caller has to add
-		/// them to the prefab asset or they are lost when it is saved.</returns>
 		/// <summary>
 		/// Builds the GameObject hierarchy for a model - bones, and one object per mesh per LOD -
 		/// ready to be written out. Animation is not built here: it goes into the model file as takes,
@@ -2037,12 +1982,6 @@ namespace Chisel.Import.Source.VPKTools
 				// entity's body value, which is how one marine wears a gasmask and the next a helmet. Nothing here
 				// reads a body value yet, and model 0 is what body 0 selects - so taking the first is the default
 				// loadout rather than an arbitrary pick.
-				//
-				// It is also exactly what this loop has been producing. mstudiomodel_t was being stepped by 124
-				// bytes instead of 148, so every model after the first in a bodypart was read from the middle of
-				// its predecessor and came back with a garbage mesh count, which the count guards then dropped.
-				// With the stride corrected those models are real, and importing all of them would put every
-				// bodygroup variant on the model at once.
 				for (int vtxModelID = 0; vtxModelID < Mathf.Min(1, mdlBodyPart.Models.Length); ++vtxModelID)
 				{
 					var vtxModel	= vtxBodyPart.ModelHeaders[vtxModelID];
@@ -2090,8 +2029,7 @@ namespace Chisel.Import.Source.VPKTools
 							var indexLookup			= new Dictionary<int, int>();
 
 							// Source marks an eyeball mesh with materialtype 1 and puts the eyeball's own index in
-							// materialparam. Worth reading rather than inferring from the order the meshes come in:
-							// on marine.mdl the mesh with the eyeball_l material is eyeball 1, and eyeball_r is 0.
+							// materialparam, which is read rather than inferred from the order the meshes come in.
 							EyeProjection? eyeProjection = null;
 							if (mdlMesh.MaterialType == kEyeballMaterialType && mdlModel.Eyeballs != null &&
 								(uint)mdlMesh.MaterialParam < (uint)mdlModel.Eyeballs.Length)
@@ -2232,8 +2170,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// larger file rather than thousands of serialized sub-assets.
 		/// </para>
 		/// <para>
-		/// It is still not free. Most models have no sequences at all, but the shared NPC animation
-		/// models are enormous - models/humans/male_choreo.mdl alone holds 526 of them over 56 bones.
+		/// It is still not free. Most models have no sequences at all, but the shared animation models
+		/// hold hundreds.
 		/// </para>
 		/// </summary>
 		public static bool ImportAnimations = true;

@@ -80,8 +80,7 @@ Shader "Chisel/Source/UnlitGeneric"
 			// Only on the pass that draws the surface, as URP's own Lit does it and as the lit Source shaders
 			// do: the depth passes write no colour, and the G-buffer's targets are not multisampled. Set by
 			// MaterialImporter.ApplySourceBlendState from $alphatest, so declaring the property is the whole
-			// of the work - SetFloatIfPresent leaves a shader without it alone, which is why these two have
-			// been missing it since alpha to coverage landed for the lit pair.
+			// of the work - SetFloatIfPresent leaves a shader without it alone.
 			AlphaToMask [_AlphaToMask]
 
 			HLSLPROGRAM

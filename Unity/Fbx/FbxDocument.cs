@@ -11,8 +11,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 	/// The value of a single FBX property. FBX ASCII distinguishes quoted strings from bare
 	/// identifiers and from numbers, and it writes large numeric runs in its own array syntax, so a
 	/// plain <c>object</c> is not enough to know how to print one. The binary form types every value
-	/// exactly - a 32 or 64 bit integer, a float or a double, a bool - so the kinds say that too, and
-	/// the ASCII form prints each the way it always did.
+	/// exactly - a 32 or 64 bit integer, a float or a double, a bool - so the kinds say that too.
 	/// </summary>
 	internal readonly struct FbxProperty
 	{
@@ -61,8 +60,8 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 		public static FbxProperty ObjectName(string @class, string name) => new(Kind.ObjectName, text: name ?? "", @class: @class);
 		public static FbxProperty Array (int[]    value) => new(Kind.IntArray, integers: value);
 		public static FbxProperty Array (double[] value) => new(Kind.DoubleArray, numbers: value);
-		/// <summary>64 bit integers, such as an animation curve's key times: printed in the ASCII form as the doubles they
-		/// were written as before the binary form (every one a whole number, so the same text).</summary>
+		/// <summary>64 bit integers, such as an animation curve's key times: printed in the ASCII form as doubles (every
+		/// one a whole number, so the same text).</summary>
 		public static FbxProperty Array (long[]   value) => new(Kind.LongArray, longs: value);
 		/// <summary>Floats, such as an animation curve's key values: printed in the ASCII form as these doubles, stored in the
 		/// binary form as <paramref name="binary"/> (each double as a float when it is null).</summary>
@@ -156,9 +155,8 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 		/// <summary>
 		/// The text of each number written so far in the document being written, by its bits. Formatting the numbers is
 		/// nearly all of the export, and a mesh's corners, a skin's weights and a take's keys repeat the same values over and
-		/// over. A number's text is a function of its bits alone, so what comes out is what formatting each one would write
-		/// (FbxDocumentNumberTests). Per document: a map's worth of models is never held. Off, every number is formatted: what
-		/// the tests compare with.
+		/// over. A number's text is a function of its bits alone, so what comes out is what formatting each one would write.
+		/// Per document: a map's worth of models is never held. Off, every number is formatted.
 		/// </summary>
 		internal static bool NumberCacheEnabled = true;
 
@@ -481,7 +479,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 
 		/// <summary>
 		/// An integer's digits, as <c>ToString(CultureInfo.InvariantCulture)</c> writes them - a minus sign, then the digits -
-		/// without a string for each (FbxDocumentNumberTests).
+		/// without a string for each.
 		/// </summary>
 		internal static void AppendInteger(StringBuilder builder, long value)
 		{

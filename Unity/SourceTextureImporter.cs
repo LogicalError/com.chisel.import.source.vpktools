@@ -28,8 +28,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// NORMAL MAPS DO NOT COME THROUGH HERE. <see cref="Texture2DImporter.MarkAsNormalMap"/> clears the
 	/// override and lets Unity's own importer have them back, because Unity's NormalMap type re-encodes
 	/// the texture (DXT5nm puts X in alpha) and every shader in the project unpacks that convention. The
-	/// aliasing this exists to fix is an alpha-test problem, and a normal map has no alpha test, so the
-	/// bounded change is the one worth making first.
+	/// aliasing this exists to fix is an alpha-test problem, and a normal map has no alpha test.
 	/// </para>
 	/// </remarks>
 	[ScriptedImporter(kVersion, null, new[] { "png" })]
@@ -158,8 +157,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// The format a texture is imported in. Compressed, alpha decides it exactly as Unity's own importer would: DXT5 with
 		/// alpha, and DXT1, half the memory, without. But DXT works in blocks of 4x4 texels, and a texture whose sides are not
-		/// both a multiple of 4 cannot be compressed: it stays RGBA32. Compressing it anyway failed with an error on every
-		/// import (2x2 textures such as hand_dryer_button) and left it RGBA32 just the same.
+		/// both a multiple of 4 cannot be compressed: it stays RGBA32 (compressing it anyway fails with an error).
 		/// <para>
 		/// Texture2DImporter's texture census asks this of a texture it has written but not yet imported, so a material built
 		/// meanwhile reads the format the import is going to make.

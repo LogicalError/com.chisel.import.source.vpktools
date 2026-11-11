@@ -60,8 +60,6 @@ public static class BinaryReaderExtension
 		var min = ReadVector3(reader);
 		var max = ReadVector3(reader);
 		// Bounds' second argument is the full SIZE, not the extents - it halves it internally.
-		// Passing (max - min) * 0.5f made every bounds read out of an MDL exactly half its real
-		// size (Hull, ViewBounds, and the per-model/per-mesh bounds).
 		return new Bounds((max + min) * 0.5f, max - min);
 	}
 

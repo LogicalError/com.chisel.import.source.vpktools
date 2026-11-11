@@ -1,4 +1,4 @@
-// Black Mesa's lens flares (env_lensflare), drawn the way its client draws them (C_Lensflare in bms/bin/client.dll): up
+// Lens flares (env_lensflare), drawn the way the game's client draws them (C_Lensflare): up
 // to twenty elements, each a textured quad in screen space along the line from the light through the centre of the
 // screen. Each is brightened, sized and turned by where on the screen the light is, and faded by distance, by a light
 // style and by how much of the GlowProxySize sphere around the light is in view.

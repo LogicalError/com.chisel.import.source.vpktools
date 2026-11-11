@@ -27,8 +27,6 @@ Shader "Chisel/Source/VertexLitGeneric"
 		// ToggleUI rather than Toggle, here and everywhere else in this file: these are read as float uniforms
 		// and branched on, while [Toggle] ALSO enables a keyword named after the property - _ENVMAPFROMPROBES_ON
 		// and the rest - that no pass declares, so it lands in the material's m_InvalidKeywords doing nothing.
-		// This was the one that showed, only because it is the single toggle defaulting to on, so every material
-		// the importer built carried it.
 		[ToggleUI] _EnvMapFromProbes ("$envmap is env_cubemap: the nearest probe", Float) = 1
 		_EnvMapTint ("$envmaptint", Color) = (1,1,1,1)
 		_EnvMapContrast ("$envmapcontrast", Vector) = (0,0,0,0)
@@ -47,7 +45,7 @@ Shader "Chisel/Source/VertexLitGeneric"
 		_PhongMaskFromBaseAlpha ("Phong mask is base alpha", Float) = 0
 		[ToggleUI] _RimLight ("$rimlight", Float) = 0
 		_RimLightBoost ("$rimlightboost", Float) = 1
-		// How wide the rim is. 4 is Source's value when the key is absent, and was hardcoded here.
+		// How wide the rim is. 4 is Source's value when the key is absent.
 		_RimLightExponent ("$rimlightexponent", Float) = 4
 		_NoFog ("$nofog", Float) = 0
 		[HideInInspector] _OpaqueAlpha ("Opaque: write alpha 1, not the base texture's", Float) = 0

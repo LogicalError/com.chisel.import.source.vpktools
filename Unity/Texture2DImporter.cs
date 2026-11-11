@@ -55,12 +55,10 @@ namespace Chisel.Import.Source.VPKTools
 		/// as, and a material claims its textures again as it rebuilds. See
 		/// <see cref="GeneratedAssetVersion"/>.
 		/// </summary>
-		// 2: I8, A8 and IA88 textures read as Direct3D 9 samples them (they were (I, 1, 1) and (I, A, 1))
-		// 6: DXT3 decoded as it is stored, sixteen bytes a block (it read eight, as DXT1: 122 of Black Mesa's textures)
 		public static readonly (string generator, int version) GeneratedVersion = ("texture", 6);
 
 		/// <summary>
-		/// What every texture's anisotropy is set to, matching Black Mesa's own <c>mat_forceaniso "16"</c>.
+		/// What every texture's anisotropy is set to, matching a Source game's <c>mat_forceaniso "16"</c>.
 		/// </summary>
 		const int kForcedAnisoLevel = 16;
 
@@ -197,7 +195,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// </summary>
 		public static bool ImportOnceEnabled = true;
 
-		// Said once per editor session, whatever the number of textures it happens to
+		// Said once per editor session, however many textures it applies to
 		static bool s_SaidRepaired;
 
 		/// <summary>
@@ -213,7 +211,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// </para>
 		/// <para>
 		/// False, with nothing changed, when it cannot be done - there is no template to write the .meta from yet, or a
-		/// normal map does not convert - and the slow way does it as before. Once the .meta is written there is no going
+		/// normal map does not convert - and the slow way does it. Once the .meta is written there is no going
 		/// back to the slow way: its configure step would strip the normal-map stamp and convert the pixels a second time.
 		/// So an import that did not come out as written is put right through the importer instead, and said once.
 		/// </para>
@@ -328,7 +326,7 @@ namespace Chisel.Import.Source.VPKTools
 					if (normalMeta == null ||
 						!WriteSourceNormalMap(assetPath, sourceTexture.Frames[i].Pixels, sourceTexture.Width, sourceTexture.Height, frameClaim.SelfShadowed,
 											  unwritten))
-						return null;                        // the slow way takes it, as before
+						return null;                        // the slow way takes it
 					WriteMeta(assetPath, normalMeta, unwritten);
 				}
 				else
@@ -421,7 +419,7 @@ namespace Chisel.Import.Source.VPKTools
 
 			/// <summary>
 			/// Puts every .png in place, over the one written before (which keeps its .meta, and so its GUID), then every .meta.
-			/// A .png a worker thread did not encode is encoded here, as it was before, and said.
+			/// A .png a worker thread did not encode is encoded here, and said.
 			/// </summary>
 			internal void WriteAll()
 			{
@@ -459,7 +457,7 @@ namespace Chisel.Import.Source.VPKTools
 				GeneratedMeta.Write(assetPath, text);
 		}
 
-		// A texture that may hold a NaN has its .pngs written at once, as before: what a .png makes of a NaN is only known from
+		// A texture that may hold a NaN has its .pngs written at once: what a .png makes of a NaN is only known from
 		// the .png (FormatOfPng, ConvertSourceNormalMapFile). Only an HDR texture can: its texels are the one format decoded
 		// as floats (RGBA16161616F); every other is decoded from integers. Looking at every texel for one instead is slow.
 		static bool WrittenAtOnce(VTF sourceTexture)
@@ -616,7 +614,7 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// How a normal map is sampled: as its VTF says, like every other texture (<see cref="SourceSettings"/>) - the forced
-		/// anisotropy (Black Mesa's mat_forceaniso 16, point-sampled textures aside), and the VTF's filter and wrap. Unity's
+		/// anisotropy (mat_forceaniso 16, point-sampled textures aside), and the VTF's filter and wrap. Unity's
 		/// own importer, which a normal map goes to, would leave its defaults: anisotropy 1, bilinear, repeat.
 		/// </summary>
 		internal static GeneratedMeta.NormalMapSampling NormalMapSamplingOf(VTF sourceTexture)
@@ -830,8 +828,8 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// Whether a mask this importer wrote is still imported as it was written: as data (see <see cref="WriteAlphaMask"/>).
-		/// One changed since - power_up_transformer_n's was typed as a normal map on 09-22, three hours after it was
-		/// written, and read as a normal map it masks nothing - is written again at its next import, rather than kept
+		/// One changed since - typed as a normal map, say, which as a normal map masks nothing - is written again at its
+		/// next import, rather than kept
 		/// because its stamp is current (see <see cref="ImportedAsWritten"/>).
 		/// </summary>
 		internal static bool AlphaMaskImportedAsWritten(string assetPath)
@@ -974,15 +972,6 @@ namespace Chisel.Import.Source.VPKTools
 		}
 
 		/// <summary>
-		/// Writes a VTF environment map as a Unity cubemap asset and returns it, rebuilt in place when out of date.
-		/// <para>
-		/// Source's faces are +x, -x, +y, -y, +z, -z of Source's world, each laid out as Direct3D lays a cube face out; so
-		/// are Unity's, in Unity's world, whose y and z are Source's z and y (Cubemap.SetPixel, checked in the editor). Each
-		/// Unity texel is filled from the Source texel its direction lands on. The texels stay linear: the game reads an
-		/// environment map without an sRGB conversion when it renders in HDR (LoadCubeMap), and HDR ones are floats.
-		/// </para>
-		/// </summary>
-		/// <summary>
 		/// The cubemap written earlier from this environment map, when it is current; null when it has to be written (again),
 		/// by <see cref="ImportCubemap"/>, or the VTF is not a square environment map. Takes only the VTF's header
 		/// (<see cref="VTF.ReadHeader"/>): the pixels are six faces.
@@ -996,6 +985,15 @@ namespace Chisel.Import.Source.VPKTools
 			return (foundAsset != null && IsCurrent(foundAsset)) ? foundAsset : null;
 		}
 
+		/// <summary>
+		/// Writes a VTF environment map as a Unity cubemap asset and returns it, rebuilt in place when out of date.
+		/// <para>
+		/// Source's faces are +x, -x, +y, -y, +z, -z of Source's world, each laid out as Direct3D lays a cube face out; so
+		/// are Unity's, in Unity's world, whose y and z are Source's z and y (Cubemap.SetPixel, checked in the editor). Each
+		/// Unity texel is filled from the Source texel its direction lands on. The texels stay linear: the game reads an
+		/// environment map without an sRGB conversion when it renders in HDR (LoadCubeMap), and HDR ones are floats.
+		/// </para>
+		/// </summary>
 		public static Cubemap ImportCubemap(VTF sourceTexture, string outputPath)
 		{
 			var faces = (sourceTexture?.Frames != null && sourceTexture.Frames.Length > 0) ? sourceTexture.Frames[0].Faces : null;
@@ -1307,9 +1305,8 @@ namespace Chisel.Import.Source.VPKTools
 
 		// Stamped into the texture importer's userData once the pixel conversion below has been done,
 		// so it happens exactly once per texture no matter how many materials claim it. The stamp
-		// rather than "is it already typed NormalMap?" is the guard on purpose: textures imported
-		// before this conversion existed ARE already typed NormalMap and still need converting, and
-		// this is the only thing standing between them and a second, ruinous inversion.
+		// rather than "is it already typed NormalMap?" is the guard on purpose: a texture can be
+		// typed NormalMap with its pixels unconverted, and converting twice inverts it.
 		// It records work done to the pixels on disk; it is not a version. Never change the string:
 		// every texture converted under it would be converted again. Changing the conversion changes
 		// what a texture is, so it bumps GeneratedVersion instead, which rewrites the pixels from the
@@ -1341,8 +1338,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// </summary>
 		/// <remarks>
 		/// Decided by use, like normal maps, because nothing in the file can say. The .png holds the
-		/// VTF's texels exactly as stored - compared against the decoded VTF they match to within DXT
-		/// rounding - and a color texture stores them gamma-encoded; Source's own shaders then choose
+		/// VTF's texels exactly as stored, and a color texture stores them gamma-encoded; Source's own shaders then choose
 		/// per sampler whether to decode (EnableSRGBRead). Imported linear in this Linear-space
 		/// project, a mid-grey texel reads 2.3 times too bright and darker ones worse, which is the
 		/// washed-out look. Only ever promotes: a texture any material samples as color is color,
@@ -1359,15 +1355,8 @@ namespace Chisel.Import.Source.VPKTools
 
 			// A frame SET is one texture, so the whole set is claimed, not the frame a material happened
 			// to name. An animated VTF is written out as name[0].png, name[1].png ... and a material binds
-			// frame 0 only, so promoting by reference left the rest linear - one texture living in two
-			// colour spaces. Measured on this project: of the 87 imported textures no material references,
-			// 59 are monitor_screensaver frames 1..N whose frame 0 IS claimed as colour.
-			//
-			// It is invisible today only because the sole animated path implemented is the normal-map one,
-			// where linear is correct. The moment $basetexture takes an AnimatedTexture proxy - what Source
-			// uses for monitor screens - those frames render far too bright, and it would present as a
-			// flicker as the animation cycles rather than as a colour-space fault, so it would be hunted in
-			// the wrong place entirely.
+			// frame 0 only, so claiming by reference would leave the rest linear - one texture living in
+			// two colour spaces.
 			MarkFrameSiblingsAsColor(assetPath);
 
 			// Textures written out of a VTF are owned by SourceTextureImporter, not by Unity's, so the
@@ -1401,7 +1390,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// The VMT said <c>$ssbump 1</c>. An ssbump is NOT a normal map - it stores how much light
 		/// reaches the texel from each of three fixed basis directions - so feeding it to a normal
 		/// map slot unconverted produces nonsense. Only the VMT key can say: the filename convention
-		/// disagrees with it on 62 of 253 materials, and the VTF's own SSBUMP flag is never set.
+		/// does not always agree with it, and the VTF's own SSBUMP flag is not set.
 		/// </param>
 		/// <returns>
 		/// The texture as it is AFTER any re-import this did, which is not the object that was passed in:
@@ -1452,13 +1441,10 @@ namespace Chisel.Import.Source.VPKTools
 
 			// Say what the shape IS rather than inheriting it. Clearing the override above replaces the
 			// ScriptedImporter's block with a fresh TextureImporter one, and what that block carries for
-			// the settings nobody has written is not Texture2D: 217 of this project's 416 normal maps came
-			// out as CUBEMAPS, which is 217 of the 219 cubemaps in the whole project. A cube asset's main
-			// object is a Cubemap, so LoadAssetAtPath<Texture2D> on it returns null and the material's
-			// $bumpmap slot serialises as a null reference - 329 of the 624 materials whose VMT names a
-			// $bumpmap had no normal map because of this, with the converted .png sitting right there on
-			// disk. Nothing else in this importer writes a shape, so an inherited wrong one survives every
-			// re-import forever.
+			// the settings nobody has written need not be Texture2D. A cube asset's main object is a
+			// Cubemap, so LoadAssetAtPath<Texture2D> on it returns null and the material's $bumpmap slot
+			// serialises as a null reference. Nothing else in this importer writes a shape, so an
+			// inherited wrong one would survive every re-import.
 			TextureImporterSettings settings = new();
 			textureImporter.ReadTextureSettings(settings);
 			settings.textureShape = TextureImporterShape.Texture2D;
@@ -1621,11 +1607,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// Rewrites the .png in place so it holds a Unity-convention tangent normal.
 		/// <para>
 		/// Source stores normal maps in the DirectX convention, where green measures -V while Unity
-		/// measures +V. That was measured over this project's own imported set rather than assumed:
-		/// correlating each base texture's luminance gradient (crevices read dark, from baked AO)
-		/// against its normal map, using the red channel - which both conventions agree on - as a
-		/// control, the agreement with Unity's convention falls monotonically as the control gets
-		/// cleaner, reaching 0 of the 17 strongest pairs. So: invert green.
+		/// measures +V, so green is inverted.
 		/// </para>
 		/// <para>
 		/// Rewriting the FILE rather than compensating in the shader is deliberate. It keeps the
@@ -1687,10 +1669,10 @@ namespace Chisel.Import.Source.VPKTools
 			if ((sourceTexture.Flags & VTFImageFlag.TEXTUREFLAGS_TRILINEAR) != (VTFImageFlag)0) filterMode = FilterMode.Trilinear;
 			if ((sourceTexture.Flags & VTFImageFlag.TEXTUREFLAGS_ANISOTROPIC) != (VTFImageFlag)0) filterMode = FilterMode.Trilinear;
 
-			// Anisotropy is not a per-texture decision in Source: the game forces it globally, and Black
-			// Mesa's config ships mat_forceaniso "16". The VTF's own ANISOTROPIC flag is a hint from the
-			// era when it was, and following it left 574 of 691 textures at 1 - which is no anisotropy at
-			// all. Anisotropy is what stops a surface seen at a grazing angle from over-blurring along one
+			// Anisotropy is not a per-texture decision in Source: the game forces it globally
+			// (mat_forceaniso "16"). The VTF's own ANISOTROPIC flag is a hint from the era when it was,
+			// and following it would leave most textures at 1, which is no anisotropy at all.
+			// Anisotropy is what stops a surface seen at a grazing angle from over-blurring along one
 			// axis while aliasing along the other, which is exactly how a fence or a road reads wrong.
 			// A point-sampled texture is excluded: it asked not to be filtered.
 			int aniso = ((sourceTexture.Flags & VTFImageFlag.TEXTUREFLAGS_POINTSAMPLE) != (VTFImageFlag)0)
@@ -1720,10 +1702,9 @@ namespace Chisel.Import.Source.VPKTools
 		/// <remarks>
 		/// Claimed by USE, like colour and normal maps, and for the same reason: nothing in a texture file
 		/// says whether its alpha is a silhouette or one of the masks Source also keeps there. Only the VMT
-		/// knows, by setting $alphatest - and 2673 opaque materials in this game put a $selfillum,
-		/// $basealphaenvmapmask, $basemapalphaphongmask or $detail mask in that same channel, every one of
-		/// which would be corrupted by scaling it. $allowalphatocoverage would be the wrong gate: not one
-		/// of the four fence materials sets it.
+		/// knows, by setting $alphatest - opaque materials put a $selfillum, $basealphaenvmapmask,
+		/// $basemapalphaphongmask or $detail mask in that same channel, which scaling would corrupt.
+		/// $allowalphatocoverage would be the wrong gate: most cut-out materials do not set it.
 		/// </remarks>
 		public static void MarkAsAlphaTested(Texture texture, float reference)
 		{
@@ -1739,7 +1720,7 @@ namespace Chisel.Import.Source.VPKTools
 			var serialized = new SerializedObject(importer);
 			var property = serialized.FindProperty("alphaTestReference");
 			// The STRICTEST claim wins, not the last one. One texture is shared by several materials that
-			// can test it at different values - the four fence materials use 0.5 and 0.1 - and whichever
+			// can test it at different values, and whichever
 			// imported last would otherwise decide. The higher cutoff is the one where thinning actually
 			// costs something, and a lower one only ever asks for less work.
 			if (property == null || reference <= property.floatValue)

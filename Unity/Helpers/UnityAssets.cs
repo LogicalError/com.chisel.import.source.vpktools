@@ -44,7 +44,7 @@ namespace Chisel.Import.Source.VPKTools
 			UnityEditor.AssetDatabase.ImportAsset(assetPath);
 		}
 
-		// Said once per editor session, whatever the number of assets it happens to
+		// Said once per editor session, however many assets it applies to
 		static bool s_SaidStampedTheSlowWay;
 
 		/// <summary>

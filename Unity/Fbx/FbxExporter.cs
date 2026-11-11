@@ -392,7 +392,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 
 		/// <summary>
 		/// When a file says it was made (its header's CreationTimeStamp, to the millisecond). Settable so that two exports
-		/// of one hierarchy can be compared byte for byte (ModelFilesImportTests): made a millisecond apart, they differ.
+		/// of one hierarchy can be compared byte for byte: made a millisecond apart, they differ.
 		/// </summary>
 		internal static Func<DateTime> Now = () => DateTime.Now;
 
@@ -1143,8 +1143,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 			// approximation - a single key IS the constant curve - and it is most of the file: in
 			// Source's animation the vast majority of bones only rotate, so all three of their
 			// position channels are constant, and a bone turning about one axis has two constant
-			// rotation channels as well. Writing them out in full put one shared NPC animation model
-			// at well over a hundred megabytes of text.
+			// rotation channels as well.
 			var isConstant = true;
 			for (int frame = 1; frame < frameCount; frame++)
 			{

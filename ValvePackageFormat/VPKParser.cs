@@ -237,8 +237,7 @@ namespace Chisel.Import.Source.VPKTools
 
         // The streams onto each archive that no read is using. A read takes one, or opens one, and gives it back when it is
         // done (LoadFileAsStream), so a read made inside another - a model's, which reads its other files as it goes - gets
-        // one of its own. Every file read opened its archive again, and only a reader that disposed its stream closed it:
-        // the rest stayed open until the garbage collector came to them. CloseArchives closes the idle ones.
+        // one of its own. CloseArchives closes the idle ones.
         private readonly Dictionary<ushort, Stack<Stream>> idleStreams = new();
 
         private Stream TakeStream( ushort archiveIndex )

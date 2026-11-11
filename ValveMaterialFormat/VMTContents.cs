@@ -55,7 +55,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// <remarks>
 	/// vbsp asks the material system whether a material is translucent or alpha tested. The material system isn't
 	/// available here, so that is read from the keys that make it so ($translucent, $additive, $vertexalpha, $alpha
-	/// below 1, the Water shader, $alphatest), which is how the offline Black Mesa scan did it too.
+	/// below 1, the Water shader, $alphatest).
 	/// </remarks>
 	public sealed class VMTContents
 	{
@@ -118,7 +118,7 @@ namespace Chisel.Import.Source.VPKTools
 		// The shader and keys of a material; for a "patch" material, those of the material it includes with the
 		// patch's insert (adds or overwrites) and replace (overwrites only) applied. Null when something is missing.
 		// Those semantics are the Valve Developer Community's "Patch" shader page's; the material system that applies
-		// them isn't public. The offline Black Mesa scan read patches the same way.
+		// them isn't public.
 		static (string shader, Dictionary<string, string> keys)? ResolvePatch(string text, Func<string, string> loadInclude, int depth)
 		{
 			var shader = ReadKeys(text, out var keys, out var insert, out var replace);

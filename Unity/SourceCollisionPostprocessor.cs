@@ -16,7 +16,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// <para>
 	/// Each node is one convex piece of a Source collision solid - the unit vphysics collides with - and becomes a
 	/// convex collider wherever PhysX reproduces the piece exactly as one. Where it does not, the collider keeps the
-	/// piece's own triangles, which PhysX reproduces exactly whatever their shape. Measured in Unity 6000.6:
+	/// piece's own triangles, which PhysX reproduces exactly whatever their shape. PhysX, as of Unity 6000.6:
 	/// </para>
 	/// <list type="bullet">
 	/// <item>A convex collider holds at most 255 triangles. For a piece with more, PhysX builds a smaller, partial hull

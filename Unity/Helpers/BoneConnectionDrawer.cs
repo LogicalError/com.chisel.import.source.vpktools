@@ -11,7 +11,7 @@ class BoneConnectionDrawer : MonoBehaviour
 		if (!Selection.Contains(this.gameObject))
 			return;
 		
-		// Display the explosion radius when selected
+		// Selected: the line to the parent and the joint, in blue
 		Gizmos.color = Color.blue;
 		if (parent != null)
 		{
@@ -26,7 +26,7 @@ class BoneConnectionDrawer : MonoBehaviour
 		if (Selection.Contains(this.gameObject))
 			return;
 
-		// Draw a yellow sphere at the transform's position
+		// Not selected: the same in yellow
 		Gizmos.color = Color.yellow;
 		if (parent != null)
 		{

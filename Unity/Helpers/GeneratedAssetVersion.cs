@@ -11,10 +11,8 @@ namespace Chisel.Import.Source.VPKTools
 	/// rebuilt instead of being reused forever.
 	/// <para>
 	/// Everything the importer writes - textures, materials, models, shared animation - is created once
-	/// and then reused by every later import, which is what keeps re-importing a map cheap. It also meant
-	/// that no change to how an asset is generated ever reached one already on disk: whether a file
-	/// reflected the current code could only be settled by deleting it, and a file nobody thought to
-	/// delete stayed silently out of date. So each generator declares a version, bumped whenever what it
+	/// and then reused by every later import, which is what keeps re-importing a map cheap. So each
+	/// generator declares a version, bumped whenever what it
 	/// writes changes, and stamps that version into the importer userData of every asset it writes. An
 	/// asset whose stamp is missing or different is rebuilt on its next import - in place, so its GUID
 	/// and every reference to it survive.

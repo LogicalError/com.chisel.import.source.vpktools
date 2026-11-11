@@ -1,7 +1,6 @@
 // Unity equivalent of Source's "UnlitTwoTexture": unlit, the base texture multiplied by a second
 // texture that carries a transform of its own. Source uses it for screens, fake light shafts and energy
-// effects, and the second texture is usually the moving part - 88 of the game's 117 UnlitTwoTexture
-// materials scroll it with a TextureScroll proxy.
+// effects, and the second texture is usually the moving part, scrolled by a TextureScroll proxy.
 Shader "Chisel/Source/UnlitTwoTexture"
 {
 	Properties
@@ -72,8 +71,7 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			// Only on the pass that draws the surface, as URP's own Lit does it and as the lit Source shaders
 			// do: the depth passes write no colour, and the G-buffer's targets are not multisampled. Set by
 			// MaterialImporter.ApplySourceBlendState from $alphatest, so declaring the property is the whole
-			// of the work - SetFloatIfPresent leaves a shader without it alone, which is why these two have
-			// been missing it since alpha to coverage landed for the lit pair.
+			// of the work - SetFloatIfPresent leaves a shader without it alone.
 			AlphaToMask [_AlphaToMask]
 
 			HLSLPROGRAM

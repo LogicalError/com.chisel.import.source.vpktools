@@ -186,8 +186,7 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// The transition Unity's model importer gives LOD <paramref name="index"/> of <paramref name="count"/> when it
-		/// builds a file's LODGroup: a quarter of the screen, halved for each level after, and 1% for the last. Every one of
-		/// the 10,442 generated model .metas that Unity wrote holds exactly these.
+		/// builds a file's LODGroup: a quarter of the screen, halved for each level after, and 1% for the last.
 		/// </summary>
 		internal static float DefaultLodTransition(int index, int count)
 		{
@@ -253,8 +252,8 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// The fields of <see cref="SourceTextureImporter"/> a Source texture's .meta carries per texture, in the order the
-		/// importer declares them. <see cref="SourceTextureMeta"/> writes every one; GeneratedMetaTests holds this list to
-		/// the importer's serialized fields, so a field added there fails a test until it is written here too.
+		/// importer declares them. <see cref="SourceTextureMeta"/> writes every one, so a field added to the importer has
+		/// to be added here too.
 		/// </summary>
 		internal static readonly string[] SourceTextureFields =
 		{

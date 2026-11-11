@@ -4,7 +4,7 @@
 // against a light straight out of the strip (cable_ps2x.fxc). The shader reads nothing else - $color, $minlight and
 // $maxlight do nothing there, and so nothing here.
 //
-// The importer draws a rope with a LineRenderer, which lays a texture out along the line in U and across it in V.
+// The importer's rope mesh (VmfRopeMesh) lays a texture out along the rope in U and across it in V.
 // Source's ropes run along V and across U, so the two are swapped when sampling.
 Shader "Chisel/Source/Cable"
 {
@@ -59,13 +59,12 @@ Shader "Chisel/Source/Cable"
 		// one camera, and a level draws several in a frame - the 3D skybox companion and the Scene view among them.
 		//
 		// Source does the same and for the same reason (c_rope.cpp, ShouldUseFakeAA): below a floor it holds the rope
-		// at that width and takes the alpha down to pay for it. We hold the width and leave the alpha alone for now -
+		// at that width and takes the alpha down to pay for it. Here the width is held and the alpha left alone:
 		// fading needs blending, blending needs the transparent queue, and the transparent queue is not in the depth
-		// prepass, which would put ropes back outside the camera depth texture that the fog reads.
+		// prepass, which would put ropes outside the camera depth texture that the fog reads.
 		//
 		// The floor is 1 pixel, not Valve's 0.3. 0.3 is still under a pixel, so it still misses pixel centres and
-		// still dashes; their number comes with a rasteriser and a sample pattern we do not have. Measured for this
-		// map: Width 2 units = 3.81 cm is 31.7 px at 2 m, 0.63 px at 100 m and 0.13 px at 500 m.
+		// still dashes; Valve's number assumes a rasteriser and sample pattern this one does not have.
 		//
 		// The pixel width is MEASURED, by projecting the centre and one edge and taking the distance between them,
 		// rather than derived from the projection matrix. That costs one extra transform and buys correctness under
@@ -75,9 +74,7 @@ Shader "Chisel/Source/Cable"
 			float3 centreWS = TransformObjectToWorld(positionOS);
 
 			// A mesh that carries no width is not a strip built for this: it is a LineRenderer's, whose vertices are
-			// already offset to the edges in world space. Leave them exactly where they are. Without this the rope
-			// would collapse onto its centre line and vanish in the window between this shader landing and the map
-			// being reimported, which is a regression with no upside and an easy one to miss.
+			// already offset to the edges in world space. Leave them exactly where they are.
 			if (!(halfWidth > 0))
 				return centreWS;
 
@@ -106,8 +103,8 @@ Shader "Chisel/Source/Cable"
 			float2 edgeNDC   = edgeCS.xy   / edgeCS.w;
 			float  halfPx    = length((edgeNDC - centreNDC) * _ScreenParams.xy * 0.5);
 
-			// A pure SCALE of the offset the mesh already implies. At or above the floor it is exactly 1, so every
-			// rope that was not dropping out is left bit-identical - the change can only reach the ropes it is for.
+			// A pure SCALE of the offset the mesh already implies. At or above the floor it is exactly 1, so a
+			// rope that does not drop out is left exactly as it is.
 			float wantHalfPx = max(halfPx, _RopeMinPixels * 0.5);
 			float scale      = (halfPx > 1e-6) ? (wantHalfPx / halfPx) : 1.0;
 

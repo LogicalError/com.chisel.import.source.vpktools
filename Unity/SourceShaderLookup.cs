@@ -11,8 +11,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// "VertexLitGeneric", "UnlitGeneric", "Water", "Refract", ...). Where a Unity shader called
 	/// <c>Chisel/Source/&lt;that name&gt;</c> exists, the importer builds the material against it and
 	/// can carry the VMT's parameters across as they were written. Where one does not, the importer
-	/// falls back to approximating the material with Unity's Standard shader, which is what it has
-	/// always done.
+	/// falls back to approximating the material with Unity's Standard shader.
 	/// </para>
 	/// <para>
 	/// This means support for a new Source shader is added by dropping in a shader asset with the
@@ -34,7 +33,7 @@ namespace Chisel.Import.Source.VPKTools
 		readonly static Dictionary<string, string> s_Aliases = new(System.StringComparer.OrdinalIgnoreCase)
 		{
 			{ "WorldVertexTransition", "LightmappedGeneric" },
-			// Black Mesa's four-way shader is not part of stock Source. Until all four of its
+			// The four-way blend shader some games ship is not part of stock Source. Until all four of its
 			// luminance-selected layers are represented, render its first two painted layers with
 			// the same vertex-alpha blend used by LightmappedGeneric instead of falling back to
 			// Unity's built-in Standard shader (which is magenta in URP projects).
@@ -63,9 +62,8 @@ namespace Chisel.Import.Source.VPKTools
 
 			// Shader.Find is CASE SENSITIVE, and VMTs spell the same shader every which way -
 			// "LightmappedGeneric", "LightMappedGeneric", "lightmappedgeneric", "vertexlitGeneric".
-			// Matching on the VMT's spelling therefore silently missed whole families of materials
-			// and dropped them on the Standard-shader fallback, so the name is resolved against an
-			// index of what the project actually has instead.
+			// Matching on the VMT's spelling would miss whole families of materials, so the name is
+			// resolved against an index of what the project actually has instead.
 			if (!EnsureIndex().TryGetValue(Canonical(sourceShaderName), out shader))
 				shader = null;
 			s_Lookup[sourceShaderName] = shader;

@@ -55,9 +55,8 @@ namespace Chisel.Import.Source.VPKTools
 		/// <remarks>
 		/// A block format still occupies a whole 4x4 block below 4x4, so the last two levels of any chain are a 2x2
 		/// and a 1x1 image inside a full block. Handing the decoder those dimensions walks off the end of what it
-		/// allocated - it threw on exactly levels 8 and 9 of a 512x512 DXT5 - so the block is decoded at its real 4x4
-		/// size and the corner cropped out. Only the fallback path reaches this; a DXT texture is normally handed to
-		/// Unity compressed and never decoded at all, which is why it went unnoticed until a test walked every level.
+		/// allocated, so the block is decoded at its real 4x4 size and the corner cropped out. Only the fallback path
+		/// reaches this; a DXT texture is normally handed to Unity compressed and never decoded at all.
 		/// </remarks>
 		public byte[] DecodeLevel(int level)
 		{

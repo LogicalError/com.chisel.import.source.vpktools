@@ -7,7 +7,7 @@
 // meant to see. Source keeps it out by visibility instead - it draws the sky view over the whole frame first, then
 // skips sky faces while drawing the world, and its areas and PVS keep the rest of the map out of the sky view
 // (CSkyboxView submits the sky camera's area alone, viewrender.cpp, from engine->GetArea of sky_camera's origin,
-// SkyCamera.cpp). We have no vbsp areas, but we do not need them: the rooms are sealed, so a wall that writes depth
+// SkyCamera.cpp). There are no vbsp areas here, and none are needed: the rooms are sealed, so a wall that writes depth
 // hides what is beyond it exactly as the area restriction would.
 //
 // It is not a backdrop (depth at the far plane, hiding nothing). Sealing already keeps the 3D skybox miniature, which
@@ -137,7 +137,7 @@ Shader "Chisel/Source/Sky Face"
         // prepass rather than a plain depth one, which the Decal renderer feature is enough to bring about. A sky face
         // then seals the frame while writing nothing any depth reader can see, and everything drawn over it - a
         // translucent backdrop card in the 3D skybox, say - is measured against whatever lies beyond the face instead
-        // of against the face. Measured: 2.27% of the sky view came back as far-plane depth in a room that is sealed.
+        // of against the face.
         Pass
         {
             Name "DepthNormalsOnly"

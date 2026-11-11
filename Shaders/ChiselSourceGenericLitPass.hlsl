@@ -311,8 +311,7 @@ void SourceForwardFragment(
 	//  - $nofog, which asks to be left out of the fog. Refused on anything whose alpha means something else, so this
 	//    can neither make a translucent surface vanish nor cut an alpha-tested one away.
 	//  - a plain OPAQUE surface writes 1. Its base alpha is a mask in Source ($selfillum, $basealphaenvmapmask,
-	//    $basemapalphaphongmask, $detail) and exporting that here excluded ~2200 materials from the fog - worst on
-	//    worldspawn walls, which is why whole rooms came out unfogged.
+	//    $basemapalphaphongmask, $detail), and exporting that here would leave those surfaces unfogged.
 	//  - everything else writes the surface's own alpha, which is its blend weight when it is blended and its
 	//    coverage when alpha to coverage is resolving its edge.
 	half frameAlpha = (_NoFog > 0.5h) ? 0.0h : ((_OpaqueAlpha > 0.5h) ? 1.0h : color.a);

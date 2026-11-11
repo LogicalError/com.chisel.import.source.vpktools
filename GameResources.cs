@@ -372,8 +372,8 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// A cubemap a material names ($envmap), as a Unity cubemap asset, or null when there is none or the texture isn't an
-		/// environment map. The game renders in HDR - its maps carry only HDR cubemaps - and an environment map's HDR version
-		/// sits beside it as "&lt;name&gt;.hdr.vtf", so that one is taken first.
+		/// environment map. A game that renders in HDR keeps an environment map's HDR version beside it as
+		/// "&lt;name&gt;.hdr.vtf", so that one is taken first.
 		/// </summary>
 		public Cubemap ImportCubemap(string entryName, string[] searchPaths = null)
 		{
@@ -779,9 +779,9 @@ namespace Chisel.Import.Source.VPKTools
 				return null;
 			}
 
-			// Black Mesa ships a few models whose dx90 VTX is stale while the software VTX belongs to the
-			// current MDL (c2a5a_lower_dam_foliage_07 is one). Source validates these checksums before use;
-			// do the same and try the other compiled VTX flavours instead of combining incompatible files.
+			// A game can ship a model whose dx90 VTX is stale while the software VTX belongs to the
+			// current MDL. Source validates these checksums before use; do the same and try the other
+			// compiled VTX flavours instead of combining incompatible files.
 			GameEntry vtxEntry = null;
 			VTX vtx = null;
 			var vtxExtensions = new[] { PackagePath.ExtensionVTX_DX90, "sw.vtx", "dx80.vtx" };

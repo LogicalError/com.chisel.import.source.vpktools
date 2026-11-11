@@ -66,10 +66,6 @@ CBUFFER_END
 // stops the compiler regenerating the load, which URP measured at about 10% of GPU time on a Quest 2. The _ST
 // and _TexelSize members are left out for the same reason URP leaves _BaseMap_ST out - a texture's tiling is
 // not a per-instance value, and a batch only mixes materials that share the texture.
-//
-// NOTE: hlslc.py cannot check these variants. URP's own Lit.shader fails in it identically, on
-// unity_SpecCube0_HDR, because the offline compiler does not provide Unity's instancing constants. Verify
-// DOTS variants with Shader_GetErrors in the editor.
 #ifdef UNITY_DOTS_INSTANCING_ENABLED
 UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
 	UNITY_DOTS_INSTANCED_PROP(float4, _Color)
@@ -349,8 +345,8 @@ half SourceOpacity(SourceBase base, half4 vertexColor)
 	return alpha * lerp(1.0h, vertexColor.a, _VertexAlpha);
 }
 
-// The alpha test, and the alpha the fragment must then EXPORT. URP's AlphaClip clips exactly as the line below it used
-// to, but when alpha-to-coverage is available - an opaque pass with MSAA, which URP signals through
+// The alpha test, and the alpha the fragment must then EXPORT. URP's AlphaClip clips as a plain clip() does, but
+// when alpha-to-coverage is available - an opaque pass with MSAA, which URP signals through
 // _AlphaToMaskAvailable - it returns a coverage alpha instead: the cutoff remapped to the half-covered sample, one
 // screen-space derivative wide (SharpenAlphaStrict). Exporting that is the whole of the effect. Handing the hardware
 // the raw alpha would not antialias the cutout edge, it would fade the entire surface by its opacity.

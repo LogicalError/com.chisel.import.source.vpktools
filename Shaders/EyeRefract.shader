@@ -1,8 +1,7 @@
 // Unity equivalent of Source's "EyeRefract" shader, used by eye materials on characters.
 //
 // An eye material has NO $basetexture - its colour is $Iris, which Valve's own shader comments call the
-// "Unlit iris, pupil, and sclera color". Without this shader such a material fell through to URP/Lit,
-// which found no base texture and drew the eye pure white on every character in the game.
+// "Unlit iris, pupil, and sclera color".
 //
 // The port and what it approximates are documented in ChiselSourceEyePass.hlsl.
 Shader "Chisel/Source/EyeRefract"
@@ -49,9 +48,6 @@ Shader "Chisel/Source/EyeRefract"
 			// exactly what the port is for. UniversalForwardOnly is the tag for that case, and it is drawn in
 			// every rendering mode - URP's forward pass takes SRPDefaultUnlit, UniversalForward AND
 			// UniversalForwardOnly.
-			//
-			// This is why the eyes vanished when the renderer moved to Deferred+ (m_RenderingMode 3) while every
-			// other Source shader kept working: the other opaque ones carry a GBuffer pass.
 			Tags { "LightMode" = "UniversalForwardOnly" }
 
 			ZWrite On
