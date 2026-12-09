@@ -15,17 +15,15 @@ namespace Chisel.Import.Source.VPKTools
 	/// It claims no extension of its own. A .png is an ordinary Unity texture until something assigns this
 	/// importer to that one asset with <c>AssetDatabase.SetImporterOverride</c>, which
 	/// <see cref="Texture2DImporter.Import"/> does for the textures it writes out of VTFs. Overriding the
-	/// importer keeps the asset's path, so its GUID and every reference to it survive - which renaming the
-	/// file to .vtf would also have done, via MoveAsset, but this way the file stays a .png that anything
-	/// can open.
+	/// importer keeps the asset's path, so its GUID and every reference to it survive, and the file stays a
+	/// .png that anything can open.
 	/// </para>
 	/// <para>
-	/// The .png holds level 0 only. That is not a limitation worked around: Source regenerates every level
-	/// from level 0 anyway (see SourceMipmaps), so level 0 is the whole input, and keeping only it means a
+	/// The .png holds level 0 only: Source builds every level from level 0 (see SourceMipmaps), so a
 	/// hand-authored texture that never came from a VTF gets the same treatment.
 	/// </para>
 	/// <para>
-	/// NORMAL MAPS DO NOT COME THROUGH HERE. <see cref="Texture2DImporter.MarkAsNormalMap"/> clears the
+	/// Normal maps do not come through here. <see cref="Texture2DImporter.MarkAsNormalMap"/> clears the
 	/// override and lets Unity's own importer have them back, because Unity's NormalMap type re-encodes
 	/// the texture (DXT5nm puts X in alpha) and every shader in the project unpacks that convention. The
 	/// aliasing this exists to fix is an alpha-test problem, and a normal map has no alpha test.

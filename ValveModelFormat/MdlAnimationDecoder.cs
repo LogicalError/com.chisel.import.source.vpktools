@@ -15,7 +15,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// animation to describe what is already a packed array.
 	/// </para>
 	/// <para>
-	/// Everything here is in SOURCE's coordinate system and units. Converting to Unity's is the
+	/// Everything here is in Source's coordinate system and units. Converting to Unity's is the
 	/// caller's job, and has to use the same conversion the rest of the skeleton does or the
 	/// animation will not line up with the bind pose.
 	/// </para>

@@ -149,8 +149,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#pragma instancing_options renderinglayer
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -207,8 +207,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#pragma instancing_options renderinglayer
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -238,8 +238,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#pragma shader_feature_local _ALPHATEST_ON
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -271,8 +271,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#pragma multi_compile _ LOD_FADE_CROSSFADE
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
@@ -303,8 +303,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
@@ -325,8 +325,8 @@ Shader "Chisel/Source/VertexLitGeneric"
 			#pragma target 4.5
 			#pragma vertex SourceMetaVertex
 			#pragma fragment SourceMetaFragment
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
 			#pragma shader_feature_local_fragment _DETAIL

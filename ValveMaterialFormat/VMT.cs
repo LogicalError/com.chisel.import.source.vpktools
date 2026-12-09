@@ -78,7 +78,7 @@ namespace Chisel.Import.Source.VPKTools
 		public RGBColor		SelfIlluminationColor;
 		public float?       SelfIlluminationAlphaEnvMapMask;
 
-		// EyeRefract. An eye material has NO $basetexture: $iris carries the iris, pupil AND sclera.
+		// EyeRefract. An eye material has no $basetexture: $iris carries the iris, pupil and sclera.
 		public string		IrisTextureName;
 		public string		CorneaTextureName;
 		public string		AmbientOcclusionTextureName;
@@ -101,7 +101,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>$phongfresnelranges [facing middle grazing] - Source shapes the phong term with
 		/// this.</summary>
 		public Vector3?		PhongFresnelRanges;
-		/// <summary>$basemapalphaphongmask - take the phong mask from the BASE texture's alpha
+		/// <summary>$basemapalphaphongmask - take the phong mask from the base texture's alpha
 		/// instead of the normal map's.</summary>
 		public bool?		BaseMapAlphaPhongMask;
 		/// <summary>$lightwarptexture - a ramp the diffuse lighting is looked up in. Not imported, but a

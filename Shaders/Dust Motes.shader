@@ -1,5 +1,5 @@
 // The particles of func_dustmotes and func_dustcloud, drawn the way the SDK's client draws them (CDustEffect::RenderParticles
-// in c_func_dust.cpp). A Unity ParticleSystem runs them (VmfDustMotes in the map importer). This does the per-camera part:
+// in c_func_dust.cpp). A Unity ParticleSystem runs them. This does the per-camera part:
 // - a quad facing the camera, a size across either side of the particle, and for func_dustmotes that size times the
 //   distance, so a mote stays as large on screen;
 // - the alpha over its life, sin(t * 2pi - pi/2) * 0.5 + 0.5, fading in and out again, and 1 for frozen particles;
@@ -29,8 +29,8 @@ Shader "Chisel/Import/DustMotes"
 			#pragma target 4.5
 			#pragma vertex SourceDustVertex
 			#pragma fragment SourceDustFragment
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -43,7 +43,7 @@ Shader "Chisel/Import/DustMotes"
 			TEXTURE2D(_BaseMap);
 			SAMPLER(sampler_BaseMap);
 
-			// The ParticleSystemRenderer's vertex streams, as VmfDustMotes.kVertexStreams orders them
+			// The ParticleSystemRenderer's vertex streams, in the order the particle system sets them
 			struct Attributes
 			{
 				float3 position  : POSITION;   // Unity's own corner, not used: the quad is built from the centre

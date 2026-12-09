@@ -55,7 +55,7 @@ namespace Chisel.Import.Source.VPKTools
 		public static string GetImportPath(string fullname) { return Path.Combine(OutputRoot, fullname); }
 
 		/// <summary>
-		/// Where a model's shared animation goes, which is deliberately NOT alongside the models.
+		/// Where a model's shared animation goes, apart from the models.
 		/// <para>
 		/// Animation-only models are by far the slowest thing this importer writes, and they are
 		/// shared, so re-importing a character has no

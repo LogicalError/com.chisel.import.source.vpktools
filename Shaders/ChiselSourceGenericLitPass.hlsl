@@ -97,8 +97,8 @@ SourceVaryings SourceLitVertex(SourceAttributes input)
 	return output;
 }
 
-// A two-sided material ($nocull, which foliage, fences and grates all use) draws its back faces with the FRONT
-// face's normal, so every back-facing pixel is shaded as a surface pointing AWAY from the viewer. Everything
+// A two-sided material ($nocull, which foliage, fences and grates all use) draws its back faces with the front
+// face's normal, so every back-facing pixel is shaded as a surface pointing away from the viewer. Everything
 // downstream then reasons about a surface that isn't there: `1 - saturate(dot(N, V))` evaluates to exactly 1, so the
 // rim light and the environment fresnel fire at full strength on every back face whatever their exponent, and the
 // diffuse and phong terms light the wrong hemisphere. Flip it, as URP's own two-sided shaders do; the tangent's
@@ -305,12 +305,12 @@ void SourceForwardFragment(
 
 	half4 color = SourceLighting(inputData, surface);
 	color.rgb = MixFog(color.rgb, inputData.fogCoord);
-	// WHAT GOES IN THE FRAME'S ALPHA IS A PROTOCOL, not the surface's opacity, because our fog is a screen-space pass
+	// The frame's alpha is a protocol, not the surface's opacity, because our fog is a screen-space pass
 	// that reads it: 0 means "do not fog this pixel" (the sky-face convention SourceFogPass tests and then restores).
 	// Three cases, and the importer decides which by the surface state it picked (ApplySourceBlendState):
 	//  - $nofog, which asks to be left out of the fog. Refused on anything whose alpha means something else, so this
 	//    can neither make a translucent surface vanish nor cut an alpha-tested one away.
-	//  - a plain OPAQUE surface writes 1. Its base alpha is a mask in Source ($selfillum, $basealphaenvmapmask,
+	//  - a plain opaque surface writes 1. Its base alpha is a mask in Source ($selfillum, $basealphaenvmapmask,
 	//    $basemapalphaphongmask, $detail), and exporting that here would leave those surfaces unfogged.
 	//  - everything else writes the surface's own alpha, which is its blend weight when it is blended and its
 	//    coverage when alpha to coverage is resolving its edge.

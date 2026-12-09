@@ -88,7 +88,7 @@ namespace Chisel.Import.Source.VPKTools
 				var normals = Normals.ToArray();
 				var tangents = (Tangents.Count != Vertices.Count) ? null : Tangents.ToArray();
 
-				// The pose the engine actually draws this mesh in. Source renders every model as
+				// The pose the engine draws this mesh in. Source renders every model as
 				//     animation * poseToBone * vertex
 				// and a model with no skeleton of its own still plays its default sequence on its single bone.
 				// Unity poses a skinned model from its animation by itself, but a single-bone model is imported
@@ -115,7 +115,7 @@ namespace Chisel.Import.Source.VPKTools
 				// animation go through (ConvertBoneTransform), because a skin only deforms correctly
 				// when its vertices and its bones share a frame.
 				//
-				// The rotation studiomdl compiles into the root bone of a model's ANIMATION relative to its reference pose is not
+				// The rotation studiomdl compiles into the root bone of a model's animation relative to its reference pose is not
 				// baked into the vertices. In most root-bone animations it is exactly +90 degrees about +Z, but not in all of
 				// them (the rest are 0 or 180 degrees, or genuinely move). The engine renders the animated pose, which is what
 				// the level was laid out against, and once the model file carries its animation Unity poses the root from it, so a
@@ -174,7 +174,7 @@ namespace Chisel.Import.Source.VPKTools
 					Mesh.RecalculateTangents();
 				} else
 				{
-					// Recover the handedness dropped above. Source's own w cannot simply be
+					// Recover the handedness dropped above. Source's own w cannot be
 					// carried across: the conversion mirrors the model (VmfSwizzle has
 					// determinant -1) and VmfFixTexcoord negates v - each of which flips
 					// handedness - and Source's bitangent convention need not match Unity's to
@@ -805,9 +805,9 @@ namespace Chisel.Import.Source.VPKTools
 		/// model was authored in.
 		/// </para>
 		/// <para>
-		/// Everything here stays in SOURCE space, alongside the vertices it is measured against. The conversion to
+		/// Everything here stays in Source space, alongside the vertices it is measured against. The conversion to
 		/// Unity swizzles two axes, which flips handedness, so a cross product taken after it would come out
-		/// mirrored; taken before, and with the result being two dot products, the uv is simply carried through
+		/// mirrored; taken before, and with the result being two dot products, the uv is carried through
 		/// unchanged by whatever transform the vertices go on to have.
 		/// </para>
 		/// </summary>
@@ -851,7 +851,7 @@ namespace Chisel.Import.Source.VPKTools
 				var up      = boneToModel.MultiplyVector(eyeball.Up).normalized;
 				var forward = boneToModel.MultiplyVector(eyeball.Forward).normalized;
 
-				// u runs along the eye's LEFT and v along its up. The engine rewrites $IrisU and $IrisV every frame, so
+				// u runs along the eye's left and v along its up. The engine rewrites $IrisU and $IrisV every frame, so
 				// their shader defaults ([0 1 0 0], [0 0 1 0]) say nothing; what pins the signs down is Valve's own
 				// shader decoding the cornea texture. Its frame is T = cross(up, N), B = cross(N, T), and eye-cornea's
 				// R rises toward the file's right and G toward its top: that reads as a convex dome only if u grows
@@ -862,11 +862,11 @@ namespace Chisel.Import.Source.VPKTools
 				if (left.sqrMagnitude < 1e-12f)
 					left = Vector3.Cross(up, Vector3.forward);      // degenerate up/forward: keep a usable pair
 
-				// What the texture spans is the IRIS, not the eyeball. IrisScale is 1 / the iris size at the end
+				// What the texture spans is the iris, not the eyeball. IrisScale is 1 / the iris size at the end
 				// of the QC's eyeball command, a number independent of the radius.
 				//
-				// Twice the iris size, because this is Source's SPHERE uv: the cornea's uv spans the iris size
-				// itself and vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc:205).
+				// Twice the iris size, because this is Source's sphere uv: the cornea's uv spans the iris size
+				// itself and vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc).
 				var span = (eyeball.IrisScale > 1e-6f) ? 2.0f / eyeball.IrisScale
 													   : 2.0f * Mathf.Max(eyeball.Radius, 1e-4f);
 				return new EyeProjection(origin, left.normalized, up, span);
@@ -874,7 +874,7 @@ namespace Chisel.Import.Source.VPKTools
 
 			/// <summary>
 			/// The eye's surface normal at a vertex: straight out from the eyeball's centre. Source computes exactly
-			/// this per vertex - "Normal = (Pos - Eye origin)", eye_refract_vs20.fxc:126 - rather than using the
+			/// this per vertex - "Normal = (Pos - Eye origin)", eye_refract_vs20.fxc - rather than using the
 			/// mesh's own normal, which keeps the eye reading as a ball when the mesh is a ten-triangle band. Baked
 			/// here it is the same per-vertex value, and a skinned normal rides with the head the way the vertex does.
 			/// </summary>
@@ -887,8 +887,8 @@ namespace Chisel.Import.Source.VPKTools
 
 			/// <summary>
 			/// Where one vertex lands on the iris texture. Source's own relation between the two uvs it uses is
-			/// vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc:205), so the eyeball's full width spanning
-			/// [0,1] here is the SPHERE uv, and the cornea - a crop of the middle of the same picture - is the
+			/// vSphereUv = vCorneaUv * 0.5 + 0.25 (eye_refract_ps2x.fxc), so the eyeball's full width spanning
+			/// [0,1] here is the sphere uv, and the cornea - a crop of the middle of the same picture - is the
 			/// shader's business to derive from it.
 			/// </summary>
 			public Vector2 Project(Vector3 position)
@@ -965,7 +965,7 @@ namespace Chisel.Import.Source.VPKTools
 		public static void ConvertBoneTransform(Vector3 sourcePosition, Quaternion sourceRotation,
 												out Vector3 position, out Quaternion rotation, out Vector3 scale)
 		{
-			// A bone transform is LOCAL - it maps its own space into its parent's - so converting it
+			// A bone transform is local - it maps its own space into its parent's - so converting it
 			// between coordinate systems is a similarity transform, S * m * inverse(S), not S * m.
 			// Leaving the inverse out would leave S itself in the result: a mirrored, shrunken scale on
 			// every bone, compounding down the hierarchy. Bindposes derived from the same transforms
@@ -1978,7 +1978,7 @@ namespace Chisel.Import.Source.VPKTools
 				var vtxBodyPart	= vtxHeader.BodyPartHeaders[bodyID];
 				var mdlBodyPart	= mdlHeader.Bodyparts[bodyID];
 
-				// A bodypart is a CHOICE, not a set: Source shows one of its models at a time, picked by the
+				// A bodypart is a choice, not a set: Source shows one of its models at a time, picked by the
 				// entity's body value, which is how one marine wears a gasmask and the next a helmet. Nothing here
 				// reads a body value yet, and model 0 is what body 0 selects - so taking the first is the default
 				// loadout rather than an arbitrary pick.

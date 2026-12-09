@@ -12,22 +12,22 @@ namespace Chisel.Import.Source.VPKTools
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// A port of <c>ImageLoader::ResampleRGBA8888</c> and <c>GenerateMipmapLevels</c>. Three things in
-	/// there are not what a reader would assume, and each of them changes the output:
+	/// A port of <c>ImageLoader::ResampleRGBA8888</c> and <c>GenerateMipmapLevels</c>, which differ from
+	/// Unity's in three ways:
 	/// </para>
 	/// <list type="number">
 	/// <item>
-	/// EVERY level is resampled from level 0, never from the level above it. Filtering a filtered image
+	/// Every level is resampled from level 0, never from the level above it. Filtering a filtered image
 	/// compounds the blur; going back to the original each time does not.
 	/// </item>
 	/// <item>
 	/// The filter is not a box. It is a radially symmetric Lanczos-3 - <c>sinc(pi d) * 3 sin(pi d / 3)/(pi d)</c>,
-	/// clipped past d &gt; 3 - measured in DESTINATION pixels, so it reaches six destination pixels across
+	/// clipped past d &gt; 3 - measured in destination pixels, so it reaches six destination pixels across
 	/// and therefore 6x the reduction ratio in source texels. It is not separable; the weight depends on
 	/// the radius, not on x and y independently.
 	/// </item>
 	/// <item>
-	/// Colour is filtered in LINEAR space (gamma 2.2 in, 1/2.2 out) while alpha is filtered raw. Averaging
+	/// Colour is filtered in linear space (gamma 2.2 in, 1/2.2 out) while alpha is filtered raw. Averaging
 	/// gamma-encoded colour darkens it; averaging alpha through a gamma curve would move the alpha test.
 	/// </item>
 	/// </list>
@@ -42,7 +42,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>The gamma vtex passes for both source and destination (IVTFTexture::GenerateMipmaps).</summary>
 		public const float kSourceGamma = 2.2f;
 
-		/// <summary>Kernel diameter in DESTINATION pixels, as Valve measures it.</summary>
+		/// <summary>Kernel diameter in destination pixels, as Valve measures it.</summary>
 		const int kKernelDiameter = 6;
 
 		/// <summary>
@@ -101,7 +101,7 @@ namespace Chisel.Import.Source.VPKTools
 
 			// Every level reads level 0 and writes its own buffer, so they are independent and all of them
 			// are scheduled at once. That matters more than it looks: the deepest levels have only a handful
-			// of destination texels, so parallelising WITHIN a level leaves most of the machine idle on them
+			// of destination texels, so parallelising within a level leaves most of the machine idle on them
 			// while each still costs a full pass over the source. Across levels there is always work.
 			var source = new NativeArray<Color32>(level0, Allocator.TempJob);
 			var gamma = new NativeArray<float>(kGammaToLinear, Allocator.TempJob);
@@ -136,7 +136,7 @@ namespace Chisel.Import.Source.VPKTools
 					int widthRatio = width / levelWidth;
 					int heightRatio = height / levelHeight;
 
-					// Valve's kernel is six DESTINATION pixels across, so at high reduction ratios it spans
+					// Valve's kernel is six destination pixels across, so at high reduction ratios it spans
 					// more source texels than the image holds and wraps over itself. Below six destination
 					// pixels it is narrowed to the destination instead: at 1x1 that is one tap per source
 					// texel, the average of the whole image, which is the only answer a 1x1 level has. It
@@ -253,7 +253,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// each level until its coverage matches level 0's, then applies it.
 		/// </para>
 		/// <para>
-		/// This is NOT what Source does - Valve's resampler has no alpha-test step. It is applied only where a
+		/// This is not what Source does - Valve's resampler has no alpha-test step. It is applied only where a
 		/// material has claimed the texture as a cut-out, because Source keeps masks in base alpha far more often
 		/// than opacity ($selfillum, $basealphaenvmapmask, $basemapalphaphongmask, $detail), and scaling one of
 		/// those would corrupt it.
@@ -284,10 +284,10 @@ namespace Chisel.Import.Source.VPKTools
 						high = scale;
 				}
 
-				// NEVER REDUCE. Castano's method preserves coverage exactly, which silently assumes coverage
-				// FALLS as levels shrink - true at a 0.5 cutoff, false at a low one, where filtering spreads
-				// alpha so MORE texels clear the bar each level, and preserving that would fade a fence out
-				// faster than doing nothing at all. The property actually wanted is
+				// Never reduce. Castano's method preserves coverage exactly, which silently assumes coverage
+				// falls as levels shrink - true at a 0.5 cutoff, false at a low one, where filtering spreads
+				// alpha so more texels clear the bar each level, and preserving that would fade a fence out
+				// faster than doing nothing at all. The property wanted is
 				// "never let the cut-out thin away", so a scale below one is a no-op.
 				scale = Mathf.Max(1.0f, scale);
 				if (scale - 1.0f < 0.01f)
@@ -313,7 +313,7 @@ namespace Chisel.Import.Source.VPKTools
 
 		/// <summary>
 		/// GenerateNiceFilter, imageloader.cpp: sinc(pi d) * 3 sin(pi d / 3) / (pi d) over the radius, zero
-		/// past the diameter. Left UNNORMALISED - <see cref="ResampleJob"/> divides by the total instead,
+		/// past the diameter. Left unnormalised - <see cref="ResampleJob"/> divides by the total instead,
 		/// which is the same result and needs no second pass over the kernel.
 		/// </summary>
 		/// <remarks>
@@ -428,7 +428,7 @@ namespace Chisel.Import.Source.VPKTools
 				int sourceY = (heightRatio * row) + baseY;
 				for (int k = 0; k < kernelHeight; k++, sourceY++)
 				{
-					// Source coordinates WRAP, as in ResampleJob
+					// Source coordinates wrap, as in ResampleJob
 					var span = kernelSpans[k];
 					int rowOffset = (sourceY & maskY) * sourceWidth;
 					int kernelRow = k * kernelWidth;
@@ -469,7 +469,7 @@ namespace Chisel.Import.Source.VPKTools
 				int sourceY = (heightRatio * row) + baseY;
 				for (int k = 0; k < kernelHeight; k++, sourceY++)
 				{
-					// Source coordinates WRAP, as `srcY & (srcHeight - 1)`, which is why Valve requires
+					// Source coordinates wrap, as `srcY & (srcHeight - 1)`, which is why Valve requires
 					// powers of two; the caller guarantees the size.
 					int rowOffset = (sourceY & maskY) * sourceWidth;
 					int kernelRow = k * kernelWidth;

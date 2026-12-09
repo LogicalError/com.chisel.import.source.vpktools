@@ -3,19 +3,12 @@
 // drew one (_SourceSky3D), the 2D sky's cubemap otherwise. The properties are the 2D sky's (Skybox/Cubemap Skybox).
 //
 // It is an ordinary opaque surface: it writes its depth and hides what is behind it, in every view. A Source map is
-// sealed, and a sky face is one of the solids that seals it, so everything beyond one is something the player is never
-// meant to see. Source keeps it out by visibility instead - it draws the sky view over the whole frame first, then
-// skips sky faces while drawing the world, and its areas and PVS keep the rest of the map out of the sky view
-// (CSkyboxView submits the sky camera's area alone, viewrender.cpp, from engine->GetArea of sky_camera's origin,
-// SkyCamera.cpp). There are no vbsp areas here, and none are needed: the rooms are sealed, so a wall that writes depth
-// hides what is beyond it exactly as the area restriction would.
+// sealed, and a sky face is one of the solids that seals it, so nothing beyond one is meant to be seen. Source keeps
+// that out with its areas and PVS (CSkyboxView in viewrender.cpp); a sealed wall that writes depth does the same.
 //
-// It is not a backdrop (depth at the far plane, hiding nothing). Sealing already keeps the 3D skybox miniature, which
-// is real geometry in the level, from being sliced up by the sky faces in front of it, because a sealed play area never
-// sees the miniature directly; it sees it through these faces, which is what the game shows. A backdrop would also
-// break the miniature from the inside: a 3D skybox is a box of toolsskybox brushes around its sky_camera, and the
-// backdrops painted inside it are often UnlitGeneric with "$translucent" "1", which can never occlude anything. A
-// translucent card in front of a wall that also refuses to occlude shows the level far away through both.
+// It is not a backdrop at the far plane: the 3D skybox is real geometry boxed in by sky faces, and the cards painted
+// inside it are often "$translucent" UnlitGeneric, which never occlude. Behind a sky face that did not occlude either,
+// the rest of the level would show through.
 //
 // Alpha 0 marks the pixel as sky, for Chisel/Source/Fog, which never fogs the sky - Source's world fog is for the
 // world, and the 3D skybox carries its own (CSkyboxView::Enable3dSkyboxFog). The fog cannot read that off the depth:
@@ -63,8 +56,8 @@ Shader "Chisel/Source/Sky Face"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
             TEXTURECUBE(_Tex); SAMPLER(sampler_Tex);
@@ -116,8 +109,8 @@ Shader "Chisel/Source/Sky Face"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
             float4 Vert(Attributes input) : SV_POSITION
@@ -133,7 +126,7 @@ Shader "Chisel/Source/Sky Face"
             ENDHLSL
         }
 
-        // Without this pass a sky face is missing from the camera's depth texture whenever URP runs a depth-NORMALS
+        // Without this pass a sky face is missing from the camera's depth texture whenever URP runs a depth-normals
         // prepass rather than a plain depth one, which the Decal renderer feature is enough to bring about. A sky face
         // then seals the frame while writing nothing any depth reader can see, and everything drawn over it - a
         // translucent backdrop card in the 3D skybox, say - is measured against whatever lies beyond the face instead
@@ -149,8 +142,8 @@ Shader "Chisel/Source/Sky Face"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 

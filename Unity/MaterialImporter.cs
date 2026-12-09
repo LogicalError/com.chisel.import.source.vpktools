@@ -21,7 +21,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// built with (<see cref="Texture2DImporter.GeneratedVersion"/>), so a texture change rebuilds
 		/// the materials as well. See <see cref="GeneratedAssetVersion"/>.
 		/// </summary>
-		// A new Source SHADER is a bump too: a material resolves its shader by name when it is built.
+		// A new Source shader is a bump too: a material resolves its shader by name when it is built.
 		public static readonly (string generator, int version) GeneratedVersion = ("material", 22);
 
 		public static Material Import(GameResources gameResources, VMT sourceMaterial, string outputPath, bool isSprite = false)
@@ -691,7 +691,7 @@ namespace Chisel.Import.Source.VPKTools
 				material.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");
 			}
 
-			// This is the FALLBACK path - a VMT whose Source shader we have not ported, drawn by URP's own Lit or
+			// This is the fallback path - a VMT whose Source shader we have not ported, drawn by URP's own Lit or
 			// Unlit, which declare _AlphaToMask themselves. The materials that use our shaders never come through
 			// here: CreateMaterial returns at CreateSourceShaderMaterial, and ApplySourceBlendState is where their
 			// copy of this lives.
@@ -701,7 +701,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// A sprite's material (env_sprite and whatever else names a .spr or sprite .vmt): Chisel's billboard shader with the
 		/// sprite's texture. A sprite entity tints and dims it with its rendercolor and renderamt, through _TintColor on a
-		/// variant of it (VmfEntityConverter.GetTintedSpriteMaterial). URP's Particles/Unlit
+		/// variant of it. URP's Particles/Unlit
 		/// neither faces the camera nor has a _TintColor.
 		/// </summary>
 		internal static Material CreateSpriteMaterial(GameResources gameResources, VMT sourceMaterial, string materialName)
@@ -1050,7 +1050,7 @@ namespace Chisel.Import.Source.VPKTools
 				Texture2DImporter.MarkAsAlphaTested(mainTexture, alphaTestReference);
 
 			// EyeRefract. An eye material names no $basetexture at all - $iris carries the iris, the pupil
-			// AND the sclera - so the line above found nothing.
+			// and the sclera - so the line above found nothing.
 			if (unityMaterial.HasProperty("_Iris"))
 			{
 				SetMaterialTexture(gameResources, unityMaterial, "_Iris", sourceMaterial.IrisTextureName);
@@ -1062,8 +1062,8 @@ namespace Chisel.Import.Source.VPKTools
 						sourceMaterial.AmbientOcclusionColor.r,
 						sourceMaterial.AmbientOcclusionColor.g,
 						sourceMaterial.AmbientOcclusionColor.b, 1)));
-				// In Source this is a WORLD-space radius, used for one thing only: ray-tracing the eye as a sphere
-				// (IntersectRaySphere, eye_refract_ps2x.fxc:187) when $raytracesphere is on. It plays no part in the
+				// In Source this is a world-space radius, used for one thing only: ray-tracing the eye as a sphere
+				// (IntersectRaySphere, eye_refract_ps2x.fxc) when $raytracesphere is on. It plays no part in the
 				// iris projection, which comes from the model's eyeball (ModelImporter.EyeProjection). So it goes
 				// over in world units - metres here - to be right for whatever reads it. The ray trace is not ported.
 				if (sourceMaterial.EyeballRadius.HasValue)
@@ -1075,7 +1075,7 @@ namespace Chisel.Import.Source.VPKTools
 					SetFloatIfPresent(unityMaterial, "_Dilation", sourceMaterial.Dilation.Value);
 				if (sourceMaterial.CorneaBumpStrength.HasValue)
 					SetFloatIfPresent(unityMaterial, "_CorneaBumpStrength", sourceMaterial.CorneaBumpStrength.Value);
-				// $glossiness scales the cornea's cubemap reflection (eye_refract_ps2x.fxc:396).
+				// $glossiness scales the cornea's cubemap reflection (eye_refract_ps2x.fxc).
 				if (sourceMaterial.Glossiness.HasValue)
 					SetFloatIfPresent(unityMaterial, "_Glossiness", sourceMaterial.Glossiness.Value);
 				if (sourceMaterial.ParallaxStrength.HasValue)
@@ -1120,7 +1120,7 @@ namespace Chisel.Import.Source.VPKTools
 					unityMaterial.SetFloat("_DetailBlendFactor", sourceMaterial.DetailBlendFactor.Value);
 			}
 
-			// $selfillum: the emissive mask is $selfillummask if given, and otherwise the BASE
+			// $selfillum: the emissive mask is $selfillummask if given, and otherwise the base
 			// texture's alpha channel. That second case is the one worth being careful about - on
 			// such a material the alpha is a mask, not opacity, so it must not also drive blending.
 			if (sourceMaterial.SelfIllumination.HasValue && sourceMaterial.SelfIllumination.Value)
@@ -1133,7 +1133,7 @@ namespace Chisel.Import.Source.VPKTools
 				// no alpha channel there is no mask at all, and emitting albedo * 1 makes the whole
 				// surface fully bright. Plenty of Source materials set $selfillum on a base texture
 				// compiled as DXT1 (props_office/office_chair is one), and in that state the flag
-				// simply has nothing to act on. Ask the texture we actually handed the shader rather
+				// has nothing to act on. Ask the texture handed to the shader rather
 				// than the VTF, because that is what gets sampled.
 				var haveMask = (maskTexture != null) ||
 							   (mainTexture != null &&
@@ -1142,7 +1142,7 @@ namespace Chisel.Import.Source.VPKTools
 				{
 					unityMaterial.EnableKeyword("_SELFILLUM");
 					unityMaterial.SetFloat("_SelfIllumFromBaseAlpha", (maskTexture == null) ? 1 : 0);
-					// Set explicitly: the shader defaults this to black so a material NOT using
+					// Set explicitly: the shader defaults this to black so a material not using
 					// self-illum carries no tint, which means Source's "no $selfillumtint means full
 					// strength" has to be spelled out here.
 					unityMaterial.SetColor("_SelfIllumTint", ShaderColor(SelfIllumTintOf(sourceMaterial)));
@@ -1268,7 +1268,7 @@ namespace Chisel.Import.Source.VPKTools
 
 			unityMaterial.SetVector("_PhongFresnelRanges", PhongFresnelRangesOf(sourceMaterial));
 
-			// Source masks the highlight with the NORMAL MAP's alpha, unless the material puts the mask in
+			// Source masks the highlight with the normal map's alpha, unless the material puts the mask in
 			// the base texture's alpha ($basemapalphaphongmask, which also flattens the normal) or has no
 			// normal map at all: skin_ps20b.fxc reads
 			// fSpecMask = lerp(normalTexel.a, baseColor.a, $basemapalphaphongmask).
@@ -1458,7 +1458,7 @@ namespace Chisel.Import.Source.VPKTools
 			unityMaterial.DisableKeyword("_ENVMAP");
 
 			// EyeRefract's cornea reflection, outside EnvMapOf's *Generic rules: Source's EyeRefract takes a named
-			// cubemap straight, scaled by $glossiness (eye_refract_ps2x.fxc:396). env_cubemap is not handled: this
+			// cubemap straight, scaled by $glossiness (eye_refract_ps2x.fxc). env_cubemap is not handled: this
 			// shader has no probe lookup.
 			if (unityMaterial.HasProperty("_Iris"))
 			{
@@ -1535,7 +1535,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <item>UnlitGeneric multiplies the base colour by it when the material sets $vertexcolor, and its
 		/// opacity by the alpha when it sets $vertexalpha (vertexlit_and_unlit_generic_ps2x.fxc).</item>
 		/// <item>LightmappedGeneric multiplies by it when the material sets $vertexcolor; and when the
-		/// material has a second layer ($basetexture2 or $bumpmap2) the vertex ALPHA is that layer's blend
+		/// material has a second layer ($basetexture2 or $bumpmap2) the vertex alpha is that layer's blend
 		/// weight rather than opacity (lightmappedgeneric_vs20.fxc) - which is how a displacement paints one
 		/// texture into another. WorldVertexTransition is the same shader.</item>
 		/// <item>VertexLitGeneric ignores both flags: its helper forces them off
@@ -1707,7 +1707,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// translucent or additive material cannot ask for it: writing 0 there would not exclude it from the fog, it
 		/// would make it invisible. Source's own uses are opaque - the sky and debug wireframe (sky_dx9,
 		/// sky_hdr_dx9, wireframe_dx8/dx9 are the only things the public SDK sets the flag on) - so this covers what
-		/// the engine actually does with it, and refuses the case it cannot honour rather than half-doing it.
+		/// the engine does with it, and refuses the case it cannot honour rather than half-doing it.
 		/// An alpha-tested material is refused for the same reason: with alpha to coverage
 		/// (<see cref="DrawsWithAlphaToCoverage"/>) its exported alpha is the coverage the hardware masks samples
 		/// with, so zeroing it would cut the surface away instead of leaving it unfogged.
@@ -1725,18 +1725,13 @@ namespace Chisel.Import.Source.VPKTools
 		/// </summary>
 		/// <remarks>
 		/// <para>
-		/// A deliberate deviation from Source. Source gates alpha to coverage on its own key, $allowalphatocoverage, which most
-		/// $alphatest materials do not set, chain-link fences included, so every alpha-tested material gets it instead.
-		/// Valve's key exists because the feature cost something on 2004 hardware and was not always available; it is free
-		/// and universal now.
+		/// Unlike Source, which only does this for materials that set $allowalphatocoverage (most $alphatest materials,
+		/// chain-link fences included, do not), every alpha-tested material gets it: it costs nothing on current hardware.
+		/// It does nothing unless the camera is multisampling - URP only turns the render state on through
+		/// _AlphaToMaskAvailable when it is.
 		/// </para>
 		/// <para>
-		/// It is a uniform rule and not a classification: nothing here decides what KIND of surface a material is, so
-		/// there is no judgement to be wrong about on another map. It also does nothing at all unless the camera is
-		/// multisampling - URP only turns the render state on through _AlphaToMaskAvailable when it is.
-		/// </para>
-		/// <para>
-		/// URP gates it on the surface being OPAQUE as well as clipped, because a translucent surface's alpha is its
+		/// URP gates it on the surface being opaque as well as clipped, because a translucent surface's alpha is its
 		/// blend weight and handing that to the coverage mask would count it twice. Which surfaces those are is
 		/// decided by <see cref="ApplySourceBlendState"/>, and this is the condition of the branch that makes a
 		/// material an opaque cutout there: $alphatest beats $translucent and $additive, and loses to the two shaders
@@ -1757,7 +1752,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// $rimlightexponent: how wide the rim is, 4 when the key is absent as Source has it.
 		/// </summary>
 		/// <remarks>
-		/// The rim term is ADDITIVE emission of the ambient probe rather than a modulation of the surface, so too broad a rim
+		/// The rim term is additive emission of the ambient probe rather than a modulation of the surface, so too broad a rim
 		/// does not merely brighten an edge, it washes the albedo out across whole faces.
 		/// Clamped at 1 because the exponent is a lobe width and a value below 1 broadens it past the whole surface.
 		/// </remarks>
@@ -1767,7 +1762,7 @@ namespace Chisel.Import.Source.VPKTools
 		}
 
 		/// <summary>
-		/// Whether $phongalbedotint actually colours the highlight. Source honours it only alongside a
+		/// Whether $phongalbedotint colours the highlight. Source honours it only alongside a
 		/// $phongexponenttexture - the green channel is the mix - and only while no $phongtint has
 		/// already claimed the tint. Without such a texture it does nothing at all, and tinting with it
 		/// would be a change the game never makes.
@@ -1938,7 +1933,7 @@ namespace Chisel.Import.Source.VPKTools
 				// In Source that channel is never opacity on a material that is neither $translucent nor $alphatest -
 				// it is a mask for whatever feature claims it ($selfillum, $basealphaenvmapmask,
 				// $basemapalphaphongmask, $detail) or it is unused. Source never noticed, because its fog is mixed in
-				// per pixel by each shader. Ours is a screen-space pass that READS the camera colour's alpha, so
+				// per pixel by each shader. Ours is a screen-space pass that reads the camera colour's alpha, so
 				// exporting a mask there would exclude those surfaces from the fog.
 				SetFloatIfPresent(unityMaterial, "_OpaqueAlpha", 1.0f);
 			}
@@ -2072,7 +2067,7 @@ namespace Chisel.Import.Source.VPKTools
 			if (images == null || images.Length == 0)
 			{
 				// A texture the VMT names but that cannot be imported would otherwise go unsaid, and
-				// Unity binds WHITE for an unset texture - so the material comes out as a white surface with
+				// Unity binds white for an unset texture - so the material comes out as a white surface with
 				// nothing anywhere saying why. Some of these name textures that are in no VPK at all.
 				if (warnIfMissing)
 					Debug.LogWarning($"Material '{material.name}' names texture '{textureName}' for " +

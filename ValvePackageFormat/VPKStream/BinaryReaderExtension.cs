@@ -41,7 +41,7 @@ public static class BinaryReaderExtension
 
 	public static Matrix4x4 ReadMatrix3x4(this BinaryReader reader)
 	{
-		// Source's matrix3x4_t is float[3][4]: three ROWS of four floats, each row holding an
+		// Source's matrix3x4_t is float[3][4]: three rows of four floats, each row holding an
 		// axis plus that axis' translation in its 4th element. Unity's Matrix4x4 is
 		// column-vector, so these go in as rows - which puts the translation in column 3, where
 		// MultiplyPoint expects it - and row 3 stays (0,0,0,1).
@@ -59,7 +59,7 @@ public static class BinaryReaderExtension
 	{
 		var min = ReadVector3(reader);
 		var max = ReadVector3(reader);
-		// Bounds' second argument is the full SIZE, not the extents - it halves it internally.
+		// Bounds' second argument is the full size, not the extents - it halves it internally.
 		return new Bounds((max + min) * 0.5f, max - min);
 	}
 

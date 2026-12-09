@@ -80,8 +80,8 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			#pragma fragment frag
 			#pragma shader_feature_local _ALPHATEST_ON
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
@@ -165,8 +165,8 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#pragma multi_compile_fragment _ SHADOWS_SHADOWMASK
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
@@ -190,8 +190,8 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			#pragma fragment SourceUnlitDepthOnlyFragment
 			#pragma shader_feature_local _ALPHATEST_ON
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
 			#define SOURCE_UNLIT_DEPTH_ONLY_PASS
@@ -213,8 +213,8 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			#pragma shader_feature_local _ALPHATEST_ON
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
@@ -238,8 +238,8 @@ Shader "Chisel/Source/UnlitTwoTexture"
 			#pragma fragment SourceUnlitShadowFragment
 			#pragma shader_feature_local _ALPHATEST_ON
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 

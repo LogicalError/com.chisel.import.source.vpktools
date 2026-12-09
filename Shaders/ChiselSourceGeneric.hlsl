@@ -10,7 +10,7 @@
 //
 //   $basetexture/$color        base colour
 //   $bumpmap                   tangent space normal map
-//   $selfillum                 the lit surface replaced by its own colour where the BASE TEXTURE'S ALPHA (or
+//   $selfillum                 the lit surface replaced by its own colour where the base texture's alpha (or
 //                              $selfillummask) says so - lit signage and screens
 //   $detail/$detailscale/...   second texture blended over the base at its own tiling
 //   $envmap/$envmapmask/...    cubemap reflection, added to the lit surface as Source adds it: from the reflection
@@ -104,7 +104,7 @@ void SourceSurfaceFunction(SourceSurfaceInput input, out SourceSurface surface)
 	surface.specular   = _SpecColorTint.rgb * _SpecularScale;
 	surface.smoothness = _Smoothness;
 
-	// Everything in the highlight that can be decided per pixel: its mask, exponent, tint and fresnel. Source does NOT
+	// Everything in the highlight that can be decided per pixel: its mask, exponent, tint and fresnel. Source does not
 	// mask the highlight with $envmapmask - that texture gates the cubemap reflection only.
 #ifdef _PHONG
 	#ifdef _PHONGMASK
@@ -122,7 +122,7 @@ void SourceSurfaceFunction(SourceSurfaceInput input, out SourceSurface surface)
 	half exponent = (_PhongExponentFactor > 0) ? (1.0h + _PhongExponentFactor * exponentMap.r)
 				  : (_PhongExponent >= 0)      ? _PhongExponent
 											   : (1.0h + 149.0h * exponentMap.r);
-	// Source tints with the BASE texture, before $color/$color2 modulates it (skin_ps20b.fxc computes vSpecularTint from
+	// Source tints with the base texture, before $color/$color2 modulates it (skin_ps20b.fxc computes vSpecularTint from
 	// baseColor.rgb, and modulates albedo only afterwards).
 	half3 tint = lerp(_SpecColorTint.rgb, lerp(half3(1, 1, 1), base.color.rgb, exponentMap.g), _PhongAlbedoTint);
 
@@ -131,7 +131,7 @@ void SourceSurfaceFunction(SourceSurfaceInput input, out SourceSurface surface)
 		// With a warp texture the fresnel is the lookup's second coordinate rather than a multiplier: skin_ps20b.fxc only
 		// folds it into the mask "if we didn't already apply Fresnel to specular warp". The lookup's first coordinate is
 		// the lobe, which only a light knows, so the table is read where the highlight is brightest - its last column -
-		// and the colour found there tints the whole lobe. The fresnel is NOT clamped (ranges like [.4 .6 1.6] run past
+		// and the colour found there tints the whole lobe. The fresnel is not clamped (ranges like [.4 .6 1.6] run past
 		// 1) and the warp textures set no CLAMP flag, so it wraps around the table, as it does in the game.
 		half3 highlight = SAMPLE_TEXTURE2D(_PhongWarp, sampler_PhongWarp, float2(1.0 - 0.5 * _PhongWarp_TexelSize.x, fresnel)).rgb;
 	#else
@@ -143,7 +143,7 @@ void SourceSurfaceFunction(SourceSurfaceInput input, out SourceSurface surface)
 	// where the surface faces up (world Z in Source, Y here) and is seen edge-on, tinted like the highlight. The other part
 	// is a lobe per light that the game folds into the highlight with a max() over all lights, which a G-buffer has no
 	// room for.
-	// $rimlightexponent is how wide the rim is. The term is ADDITIVE emission of the ambient probe, so a rim
+	// $rimlightexponent is how wide the rim is. The term is additive emission of the ambient probe, so a rim
 	// broader than the material asks for washes the albedo out across whole faces rather than edging them.
 	half rimEdge = 1.0h - saturate(dot(surface.normalWS, input.viewDirWS));
 	rimEdge = pow(max(rimEdge, HALF_MIN), max(_RimLightExponent, 1.0h));

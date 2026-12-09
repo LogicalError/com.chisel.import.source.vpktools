@@ -60,10 +60,10 @@ CBUFFER_END
 // Under a BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - UnityPerMaterial is not per
 // draw, so a whole batch would shade with one material's values unless these come from the instance data. A
 // pass with no DOTS_INSTANCING_ON variant is refused outright, at draw submission rather than at compile,
-// which is why the symptom is silence and nothing drawn.
+// which is why nothing is drawn and nothing reported.
 //
 // The cached statics are URP's own shape (LitInput.hlsl): reading each property once instead of at every use
-// stops the compiler regenerating the load, which URP measured at about 10% of GPU time on a Quest 2. The _ST
+// stops the compiler regenerating the load. The _ST
 // and _TexelSize members are left out for the same reason URP leaves _BaseMap_ST out - a texture's tiling is
 // not a per-instance value, and a batch only mixes materials that share the texture.
 #ifdef UNITY_DOTS_INSTANCING_ENABLED
@@ -240,7 +240,7 @@ void SetupDOTSSourceGenericMaterialPropertyCaches()
 // What the material's parameters mean:
 //  _VertexColor             1: the vertex colour multiplies the base colour ($vertexcolor, LightmappedGeneric only)
 //  _VertexAlpha             1: the vertex alpha multiplies opacity
-//  _BlendBase2/_BlendBump2  LightmappedGeneric's second layer ($basetexture2, $bumpmap2), blended in by the vertex ALPHA -
+//  _BlendBase2/_BlendBump2  LightmappedGeneric's second layer ($basetexture2, $bumpmap2), blended in by the vertex alpha -
 //                           which on a displacement is what Hammer's alpha painting wrote - and sharpened by
 //                           $blendmodulatetexture when _BlendModulate is 1
 //  _MaskedBlending          $maskedblending: blend by the modulate texture's green channel alone (0.5 without that
@@ -254,13 +254,13 @@ void SetupDOTSSourceGenericMaterialPropertyCaches()
 //                           z one minus the base alpha ($basealphaenvmapmask), w the phong mask. With none, nothing does.
 //  _EnvMapMaskTexture       1: $envmapmask multiplies it too
 //  _PhongExponent           negative: the exponent comes from _PhongExponentMap's red channel instead. Source's own
-//                           constant defaults to -1, and it binds a WHITE texture when a material names no exponent
+//                           constant defaults to -1, and it binds a white texture when a material names no exponent
 //                           texture, so "$phong with no $phongexponent" is 1 + 149 = 150 - a tight hotspot, not a sheen
 //  _PhongExponentFactor     $phongexponentfactor replaces that 149 when it is non-zero
 //  _PhongAlbedoTint         $phongalbedotint: the highlight takes the surface's own colour, mixed in by the exponent
 //                           map's green channel
 //  _PhongFresnelRanges      [facing, middle, grazing] - Source interpolates between these over the fresnel term
-//  _PhongMaskFromBaseAlpha  1: the phong mask is the BASE texture's alpha, which is what Source reads when the material
+//  _PhongMaskFromBaseAlpha  1: the phong mask is the base texture's alpha, which is what Source reads when the material
 //                           says so ($basemapalphaphongmask) or when it has no normal map at all
 //  _RimLight/_RimLightBoost $rimlight (VertexLitGeneric's skin shader only) and its boost; _RimMask 1 masks it by the
 //                           exponent map's alpha
@@ -293,7 +293,7 @@ TEXTURECUBE(_EnvMap);
 // The base colour, with LightmappedGeneric's second layer blended in
 struct SourceBase
 {
-	half4 color;       // the blended colour, and the FIRST layer's alpha, which Source goes on reading as opacity and
+	half4 color;       // the blended colour, and the first layer's alpha, which Source goes on reading as opacity and
 	                   // as the self-illum mask
 	half  layerAlpha;  // the two layers' alphas blended, which the envmap mask reads (blendedAlpha)
 	half  layerBlend;  // how much of the second layer there is
@@ -345,7 +345,7 @@ half SourceOpacity(SourceBase base, half4 vertexColor)
 	return alpha * lerp(1.0h, vertexColor.a, _VertexAlpha);
 }
 
-// The alpha test, and the alpha the fragment must then EXPORT. URP's AlphaClip clips as a plain clip() does, but
+// The alpha test, and the alpha the fragment must then export. URP's AlphaClip clips as a plain clip() does, but
 // when alpha-to-coverage is available - an opaque pass with MSAA, which URP signals through
 // _AlphaToMaskAvailable - it returns a coverage alpha instead: the cutoff remapped to the half-covered sample, one
 // screen-space derivative wide (SharpenAlphaStrict). Exporting that is the whole of the effect. Handing the hardware

@@ -23,9 +23,9 @@ namespace Chisel.Import.Source.VPKTools
 		/// </summary>
 		public bool AlphaIsOne      { get; private set; }
 		/// <summary>
-		/// How many mip levels the file actually holds. NOT the same question as TEXTUREFLAGS_NOMIP: vtex
+		/// How many mip levels the file holds. Not the same question as TEXTUREFLAGS_NOMIP: vtex
 		/// sets that flag from a `nomip` line in the texture's .txt compile config and writes the full
-		/// chain anyway. Whether a texture HAS mips is this number; the flag is a hint to the engine's
+		/// chain anyway. Whether a texture has mips is this number; the flag is a hint to the engine's
 		/// binding, and reading it as "no mipmaps" would sample level 0 at every distance.
 		/// </summary>
 		public int MipmapCount      { get; private set; }

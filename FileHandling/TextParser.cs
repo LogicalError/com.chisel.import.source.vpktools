@@ -134,7 +134,7 @@ namespace Chisel.Import.Source.VPKTools
 			{
 				var token = tokens[i];
 				// Some shipped materials write a decimal point apart from its digits ("[.125 -.5 . 5]").
-				// Treat it as the obvious .5: rejecting the whole vector would flood a map import with warnings
+				// Read it as .5: rejecting the whole vector would flood a map import with warnings
 				// for valid game data.
 				if (token == "." && i + 1 < tokens.Length &&
 					Double.TryParse(tokens[i + 1].TrimEnd(']'), NumberStyles.Integer,
@@ -521,10 +521,10 @@ namespace Chisel.Import.Source.VPKTools
 		/// that line <c>$model = "1 $basetexture tools/toolsblack"</c> and lose the base texture.
 		/// </para>
 		/// <para>
-		/// A key is only recognised here when it was QUOTED in the source. That is what separates the two
+		/// A key is only recognised here when it was quoted in the source. That is what separates the two
 		/// cases, and the difference matters: <c>"$animatedtexturevar" "$basetexture"</c> and
 		/// <c>"$baseTextureTransform" "center -0.5 -0.5 scale 1 1 $angle $translate"</c> both hold a $ token
-		/// as a VALUE, and splitting on those would break them. Being inside one quoted token, they never
+		/// as a value, and splitting on those would break them. Being inside one quoted token, they never
 		/// look like a key. An unquoted vector - <c>$color2 .25 .25 .25</c> - is untouched for the same
 		/// reason.
 		/// </para>

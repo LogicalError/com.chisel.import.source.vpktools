@@ -1,7 +1,7 @@
 #ifndef CHISEL_SOURCE_PROBES_INCLUDED
 #define CHISEL_SOURCE_PROBES_INCLUDED
 
-// The reflection probes a Source level has at its env_cubemap entities, baked by Unity and packed by the map importer's
+// The reflection probes a Source level has at its env_cubemap entities, baked by Unity and packed by a
 // SourceReflectionProbes component: one cubemap array, and a volume of cells each holding the index of the probe nearest
 // to it. Source gives a surface the env_cubemap nearest to it - vbsp per brush side, the engine per model - and looking the
 // nearest probe up per pixel is what comes closest on renderers that span a whole map. URP's own probe lookup blends the

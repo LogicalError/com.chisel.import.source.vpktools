@@ -1,6 +1,6 @@
 // Unity equivalent of Source's "EyeRefract" shader, used by eye materials on characters.
 //
-// An eye material has NO $basetexture - its colour is $Iris, which Valve's own shader comments call the
+// An eye material has no $basetexture - its colour is $Iris, which Valve's own shader comments call the
 // "Unlit iris, pupil, and sclera color".
 //
 // The port and what it approximates are documented in ChiselSourceEyePass.hlsl.
@@ -22,7 +22,7 @@ Shader "Chisel/Source/EyeRefract"
 		[ToggleUI] _HalfLambert ("$halflambert", Float) = 0
 
 		// An eye is always opaque and always two-sided-free; these exist so the importer's shared
-		// render-state code has somewhere to write, and so the inspector shows what is actually in force.
+		// render-state code has somewhere to write, and so the inspector shows what is in force.
 		[HideInInspector] _Cull ("__cull", Float) = 2
 	}
 
@@ -41,12 +41,12 @@ Shader "Chisel/Source/EyeRefract"
 		Pass
 		{
 			Name "ForwardLit"
-			// UniversalForwardOnly, not UniversalForward. Under Deferred or Deferred+ an OPAQUE object is drawn
-			// through the GBuffer, and URP simply skips a UniversalForward pass for it - no error, no warning,
+			// UniversalForwardOnly, not UniversalForward. Under Deferred or Deferred+ an opaque object is drawn
+			// through the GBuffer, and URP skips a UniversalForward pass for it - no error, no warning,
 			// nothing drawn. This shader has no GBuffer pass and should not have one: it lights the eye itself,
 			// unlit iris plus cornea glints, and a GBuffer would hand it to URP's deferred lighting and lose
 			// exactly what the port is for. UniversalForwardOnly is the tag for that case, and it is drawn in
-			// every rendering mode - URP's forward pass takes SRPDefaultUnlit, UniversalForward AND
+			// every rendering mode - URP's forward pass takes SRPDefaultUnlit, UniversalForward and
 			// UniversalForwardOnly.
 			Tags { "LightMode" = "UniversalForwardOnly" }
 
@@ -70,7 +70,7 @@ Shader "Chisel/Source/EyeRefract"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 			#pragma multi_compile_instancing
 			// A BatchRendererGroup refuses any pass with no DOTS_INSTANCING_ON variant, at draw submission and
-			// not at compile - so the symptom is silence and nothing drawn. See ChiselSourceEyePass.hlsl for
+			// not at compile - so nothing is drawn and nothing reported. See ChiselSourceEyePass.hlsl for
 			// which of this material's properties are read per instance.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
@@ -95,7 +95,7 @@ Shader "Chisel/Source/EyeRefract"
 			#pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 			#pragma multi_compile_instancing
 			// A BatchRendererGroup refuses any pass with no DOTS_INSTANCING_ON variant, at draw submission and
-			// not at compile - so the symptom is silence and nothing drawn. See ChiselSourceEyePass.hlsl for
+			// not at compile - so nothing is drawn and nothing reported. See ChiselSourceEyePass.hlsl for
 			// which of this material's properties are read per instance.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
@@ -135,7 +135,7 @@ Shader "Chisel/Source/EyeRefract"
 
 		Pass
 		{
-			// Without this the eye contributes NOTHING to _CameraDepthTexture. URP picks a depth-NORMALS
+			// Without this the eye contributes nothing to _CameraDepthTexture. URP picks a depth-normals
 			// prepass whenever anything wants normals - the Decal feature alone is enough - and DepthOnly
 			// is not a fallback for it. A shader missing this pass is invisible to fog, decals and every
 			// other depth reader, which reads as a sorting bug rather than a missing pass.
@@ -152,7 +152,7 @@ Shader "Chisel/Source/EyeRefract"
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			#pragma multi_compile_instancing
 			// A BatchRendererGroup refuses any pass with no DOTS_INSTANCING_ON variant, at draw submission and
-			// not at compile - so the symptom is silence and nothing drawn. See ChiselSourceEyePass.hlsl for
+			// not at compile - so nothing is drawn and nothing reported. See ChiselSourceEyePass.hlsl for
 			// which of this material's properties are read per instance.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 

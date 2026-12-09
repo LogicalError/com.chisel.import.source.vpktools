@@ -1135,7 +1135,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>
 		/// One sky face as the engine draws it onto its side of the sky cube, resampled to a size x size square. Source
 		/// stretches each face's texture over its face whatever its resolution - Half-Life 2's skies ship a 4x4 bottom -
-		/// with one exception: a SIDE half as tall as it is wide (512x256, most of the HL2 skies) covers only the UPPER
+		/// with one exception: a side half as tall as it is wide (512x256, most of the HL2 skies) covers only the upper
 		/// half of its face, and the engine stretches its bottom row down over the lower half. Pixels are bottom row
 		/// first, as the VTF reader keeps them and SetPixels takes them; the texture is sampled bilinearly and clamped,
 		/// as its CLAMPS/CLAMPT flags have the game do.
@@ -1353,7 +1353,7 @@ namespace Chisel.Import.Source.VPKTools
 			if (string.IsNullOrEmpty(assetPath))
 				return;
 
-			// A frame SET is one texture, so the whole set is claimed, not the frame a material happened
+			// A frame set is one texture, so the whole set is claimed, not the frame a material happened
 			// to name. An animated VTF is written out as name[0].png, name[1].png ... and a material binds
 			// frame 0 only, so claiming by reference would leave the rest linear - one texture living in
 			// two colour spaces.
@@ -1387,13 +1387,13 @@ namespace Chisel.Import.Source.VPKTools
 		/// Unity's NormalMap type also forces the texture linear, which a normal map needs.
 		/// </summary>
 		/// <param name="selfShadowed">
-		/// The VMT said <c>$ssbump 1</c>. An ssbump is NOT a normal map - it stores how much light
+		/// The VMT said <c>$ssbump 1</c>. An ssbump is not a normal map - it stores how much light
 		/// reaches the texel from each of three fixed basis directions - so feeding it to a normal
 		/// map slot unconverted produces nonsense. Only the VMT key can say: the filename convention
 		/// does not always agree with it, and the VTF's own SSBUMP flag is not set.
 		/// </param>
 		/// <returns>
-		/// The texture as it is AFTER any re-import this did, which is not the object that was passed in:
+		/// The texture as it is after any re-import this did, which is not the object that was passed in:
 		/// clearing the override and re-writing the .png both destroy it, and assigning a destroyed object to
 		/// a material serialises as a null reference. Callers that go on to use the texture must use this.
 		/// </returns>
@@ -1408,7 +1408,7 @@ namespace Chisel.Import.Source.VPKTools
 			if (string.IsNullOrEmpty(assetPath))
 				return texture;
 
-			// A normal map goes back to Unity's own importer. SourceTextureImporter deliberately does not
+			// A normal map goes back to Unity's own importer. SourceTextureImporter does not
 			// handle one: Unity's NormalMap type re-encodes the texture (DXT5nm keeps X in alpha) and every
 			// shader in the project unpacks that convention, so reproducing it would be a second encoder to
 			// keep in step for no gain - the mip filtering this is all for is an alpha-test problem, and a
@@ -1610,7 +1610,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// measures +V, so green is inverted.
 		/// </para>
 		/// <para>
-		/// Rewriting the FILE rather than compensating in the shader is deliberate. It keeps the
+		/// The file is rewritten rather than compensated for in the shader. It keeps the
 		/// asset correct for everything that reads it, including the materials that fall back to
 		/// Unity's Standard shader, and writing the same path leaves the .meta - and therefore the
 		/// GUID and every reference to it - untouched.
@@ -1657,7 +1657,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <remarks>
 		/// Written through SerializedObject rather than by assigning the fields. A ScriptedImporter instance
 		/// is recreated around an import, so a plain field assignment can be dropped without saying so;
-		/// SerializedObject writes the .meta, which is what the next import actually reads.
+		/// SerializedObject writes the .meta, which is what the next import reads.
 		/// </remarks>
 		static void ConfigureSourceImporter(VTF sourceTexture, string assetPath)
 		{
@@ -1679,7 +1679,7 @@ namespace Chisel.Import.Source.VPKTools
 					  ? 1 : kForcedAnisoLevel;
 
 			var serialized = new SerializedObject(importer);
-			// Whether the file HAS mips, not whether it carries TEXTUREFLAGS_NOMIP - see VTF.MipmapCount.
+			// Whether the file has mips, not whether it carries TEXTUREFLAGS_NOMIP - see VTF.MipmapCount.
 			serialized.FindProperty("generateMipmaps").boolValue = sourceTexture.MipmapCount > 1;
 			serialized.FindProperty("filterMode").enumValueIndex = (int)filterMode;
 			serialized.FindProperty("anisoLevel").intValue = aniso;
@@ -1700,7 +1700,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// Re-imports a texture as a cut-out, so its mip chain keeps the alpha test's coverage.
 		/// </summary>
 		/// <remarks>
-		/// Claimed by USE, like colour and normal maps, and for the same reason: nothing in a texture file
+		/// Claimed by use, like colour and normal maps, and for the same reason: nothing in a texture file
 		/// says whether its alpha is a silhouette or one of the masks Source also keeps there. Only the VMT
 		/// knows, by setting $alphatest - opaque materials put a $selfillum, $basealphaenvmapmask,
 		/// $basemapalphaphongmask or $detail mask in that same channel, which scaling would corrupt.
@@ -1719,9 +1719,9 @@ namespace Chisel.Import.Source.VPKTools
 
 			var serialized = new SerializedObject(importer);
 			var property = serialized.FindProperty("alphaTestReference");
-			// The STRICTEST claim wins, not the last one. One texture is shared by several materials that
+			// The strictest claim wins, not the last one. One texture is shared by several materials that
 			// can test it at different values, and whichever
-			// imported last would otherwise decide. The higher cutoff is the one where thinning actually
+			// imported last would otherwise decide. The higher cutoff is the one where thinning
 			// costs something, and a lower one only ever asks for less work.
 			if (property == null || reference <= property.floatValue)
 				return;                     // idempotent, and never weakened by a later claim
@@ -1731,7 +1731,7 @@ namespace Chisel.Import.Source.VPKTools
 			importer.SaveAndReimport();
 		}
 
-		/// <summary>Claims every OTHER frame of an animated texture's set as colour; see <see cref="MarkAsColor"/>.</summary>
+		/// <summary>Claims every other frame of an animated texture's set as colour; see <see cref="MarkAsColor"/>.</summary>
 		static void MarkFrameSiblingsAsColor(string assetPath)
 		{
 			// name[3].png -> name, 3. Anything else is not a frame set and has no siblings.
@@ -1837,7 +1837,7 @@ namespace Chisel.Import.Source.VPKTools
 			settings.borderMipmap = false;
 			if ((sourceTexture.Flags & VTFImageFlag.TEXTUREFLAGS_BORDER) != (VTFImageFlag)0) settings.borderMipmap = true;
 
-			// NOTE: TEXTUREFLAGS_ONEBITALPHA/EIGHTBITALPHA say the texture HAS an alpha channel, not
+			// NOTE: TEXTUREFLAGS_ONEBITALPHA/EIGHTBITALPHA say the texture has an alpha channel, not
 			//       that the channel is opacity, so they must not drive alphaIsTransparency - that is
 			//       what alphaSource above is for.
 

@@ -502,7 +502,7 @@ namespace Chisel.Import.Source.VPKTools
 				material = MaterialImporter.Import(this, sourceMaterial, outputPath, isSprite);
 
 			// Cached even when null: a VMT that failed to load will fail identically next time,
-			// and a miss is exactly as expensive as a hit.
+			// and a miss costs as much as a hit.
 			importedMaterials[(entry, isSprite, brushFace)] = material;
 			return material;
 		}
@@ -703,7 +703,7 @@ namespace Chisel.Import.Source.VPKTools
 			if (!mdlLoadsInProgress.Add(entry.keyname))
 				return null;
 
-			// A Lookup resolves offsets against one file, so it has to belong to THIS one. Done here
+			// A Lookup resolves offsets against one file, so it has to belong to this one. Done here
 			// rather than at the call sites because a caller that gets it wrong produces structures
 			// read out of the wrong file, which looks like corrupt model data rather than a mistake.
 			lookup = Lookup.ForFile(lookup, entry.keyname);
@@ -885,7 +885,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// Imports the models these requests name, each file once, together (ModelImporter.ImportAll): their materials in one
 		/// refresh for their textures and one for themselves, and the model files that have to be written in one more, where
 		/// each model took its own of all three as an entity asked for it. Asked first, with what a map's entities are going
-		/// to ask for (VmfEntityConverter.ModelRequests), ImportModel then finds every one of them imported.
+		/// to ask for, ImportModel then finds every one of them imported.
 		/// </summary>
 		/// <param name="progress">Told the index of each model it writes and the count, for a progress bar.</param>
 		public void PrepareModels(IEnumerable<(string entryName, int skin)> requests, Action<int, int> progress = null)

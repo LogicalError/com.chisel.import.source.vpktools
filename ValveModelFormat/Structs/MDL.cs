@@ -28,7 +28,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// <para>
 	/// An MDL is a graph of offsets and the same structure is referenced from several places, so
 	/// reading it without interning would produce a separate copy per reference. An offset only
-	/// identifies a structure WITHIN A SINGLE FILE, though, which is why this carries the name of the
+	/// identifies a structure within a single file, which is why this carries the name of the
 	/// file it belongs to: reusing one across files hands back whatever happened to sit at the same
 	/// offset in the other one.
 	/// </para>
@@ -897,7 +897,7 @@ namespace Chisel.Import.Source.VPKTools
 		/// <summary>Offset (relative to <see cref="fileOffset"/>) of the section table, which redirects
 		/// each span of frames to its own block and data offset. Zero when the animation is not split.</summary>
 		public int sectionIndex;
-		/// <summary>Frames per section - NOT the number of sections.</summary>
+		/// <summary>Frames per section - not the number of sections.</summary>
 		public int sectionFrames;
 
 		public short zeroframespan;    // frames per span
@@ -1382,7 +1382,7 @@ namespace Chisel.Import.Source.VPKTools
 			var items = new StudioEyeball[count];
 
 			var startSeek = reader.BaseStream.Position;
-			const int itemSize = 172;				// studio.h:1240-1273, summed
+			const int itemSize = 172;				// studio.h, summed
 			for (var i = 0; i < count; i++)
 			{
 				reader.BaseStream.Seek(offset + (i * itemSize), SeekOrigin.Begin);
@@ -1951,7 +1951,7 @@ namespace Chisel.Import.Source.VPKTools
 				var mdlEntry = gameResources.GetEntry(items[i].name);
 				if (mdlEntry != null)
 				{
-					// Deliberately NOT this model's lookup: the included file is a different file,
+					// Not this model's lookup: the included file is a different file,
 					// and its offsets mean nothing here. LoadMDL would re-scope it anyway; passing
 					// nothing says so.
 					items[i].header = gameResources.LoadMDL(mdlEntry);

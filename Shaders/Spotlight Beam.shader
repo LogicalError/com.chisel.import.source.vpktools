@@ -30,8 +30,8 @@ Shader "Chisel/Import/SpotlightBeam"
 			#pragma target 4.5
 			#pragma vertex vert
 			#pragma fragment frag
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 

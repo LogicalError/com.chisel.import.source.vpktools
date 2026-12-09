@@ -200,7 +200,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 			var nodes     = hierarchy.Nodes;
 			var lookup    = hierarchy.ByTransform;
 
-			// Every transform under the root, but NOT the root itself: Unity's model importer creates
+			// Every transform under the root, but not the root itself: Unity's model importer creates
 			// a root GameObject named after the file, so emitting ours as well would bury the meshes
 			// one level deeper - which, among other things, is where the _LOD naming stops being
 			// recognised.
@@ -325,9 +325,9 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 		/// stands in for empty slots, or -1 when there are none.
 		/// </summary>
 		/// <remarks>
-		/// AN EMPTY SLOT STILL OWNS ITS SUBMESH INDEX. The geometry writes the raw submesh number into
-		/// LayerElementMaterial (<see cref="WriteGeometry"/>), and a node's material-layer indices are simply the
-		/// ORDER its materials are connected in - so skipping a null would slide every later submesh onto its
+		/// An empty slot still owns its submesh index. The geometry writes the raw submesh number into
+		/// LayerElementMaterial (<see cref="WriteGeometry"/>), and a node's material-layer indices are the
+		/// order its materials are connected in - so skipping a null would slide every later submesh onto its
 		/// neighbour's material and leave the last one indexing past the end of the list, where Unity substitutes a
 		/// white default material of its own.
 		/// One placeholder, emitted before everything else, keeps submesh N on connection N.
@@ -837,7 +837,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 				indexByName[names[i]] = i;
 
 			// The order materials are connected to a node IS their index in that node's material
-			// layer, so these have to go out per node in submesh order - INCLUDING the empty slots,
+			// layer, so these have to go out per node in submesh order - including the empty slots,
 			// which is what CollectMaterials' placeholder is for. Leaving one out does not drop a
 			// submesh, it renumbers every submesh after it.
 			var lookup = new Dictionary<Material, int>();
@@ -948,7 +948,7 @@ namespace Chisel.Import.Source.VPKTools.Fbx
 					var boneGlobal = meshGlobal * bindPose.inverse;
 
 					// Transform is the OFFSET matrix - the bind pose itself, carrying the mesh into this
-					// bone's space - and NOT the mesh's global transform. A mesh's global is the identity for every model this
+					// bone's space - and not the mesh's global transform. A mesh's global is the identity for every model this
 					// importer builds; the reader would take that as the bind pose, and every skinned model would import with
 					// identity bind poses. Rewriting only this matrix to inverse(TransformLink) makes a reimported rig consistent,
 					// and a reference file from the Autodesk SDK carries a different Transform on each cluster of a single mesh,

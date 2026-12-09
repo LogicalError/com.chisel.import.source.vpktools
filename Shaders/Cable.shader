@@ -1,10 +1,10 @@
-// Unity equivalent of Source's "Cable" shader, which the game draws its ropes with (move_rope and keyframe_rope, see
-// VmfRope in the map importer). Source colours a rope with its base texture, lit by the light the client found at the
+// Unity equivalent of Source's "Cable" shader, which the game draws its ropes with (move_rope and keyframe_rope).
+// Source colours a rope with its base texture, lit by the light the client found at the
 // rope's nodes, and shapes that across the rope's width with the normal map: (0.5 * N.z + 0.5)^2, a half-Lambert
 // against a light straight out of the strip (cable_ps2x.fxc). The shader reads nothing else - $color, $minlight and
 // $maxlight do nothing there, and so nothing here.
 //
-// The importer's rope mesh (VmfRopeMesh) lays a texture out along the rope in U and across it in V.
+// The rope mesh this is drawn with lays a texture out along the rope in U and across it in V.
 // Source's ropes run along V and across U, so the two are swapped when sampling.
 Shader "Chisel/Source/Cable"
 {
@@ -53,9 +53,9 @@ Shader "Chisel/Source/Cable"
 		// Read at the base texture's coordinates, with its sampler
 		TEXTURE2D(_BumpMap);
 
-		// Where a rope's vertex really goes. The mesh puts BOTH vertices of a pair on the centre line and says which
+		// Where a rope's vertex goes. The mesh puts both vertices of a pair on the centre line and says which
 		// side each is (TANGENT.w) and how wide the rope is (TEXCOORD1.x, half width in metres); the strip is turned
-		// to face the camera and given its width HERE, because a width worked out on the CPU can only be right for
+		// to face the camera and given its width here, because a width worked out on the CPU can only be right for
 		// one camera, and a level draws several in a frame - the 3D skybox companion and the Scene view among them.
 		//
 		// Source does the same and for the same reason (c_rope.cpp, ShouldUseFakeAA): below a floor it holds the rope
@@ -66,8 +66,8 @@ Shader "Chisel/Source/Cable"
 		// The floor is 1 pixel, not Valve's 0.3. 0.3 is still under a pixel, so it still misses pixel centres and
 		// still dashes; Valve's number assumes a rasteriser and sample pattern this one does not have.
 		//
-		// The pixel width is MEASURED, by projecting the centre and one edge and taking the distance between them,
-		// rather than derived from the projection matrix. That costs one extra transform and buys correctness under
+		// The pixel width is measured, by projecting the centre and one edge and taking the distance between them,
+		// rather than derived from the projection matrix. That costs one extra transform and holds under
 		// ortho, oblique and flipped projections without a special case for any of them.
 		float3 SourceCableExpand(float3 positionOS, float4 tangentOS, float halfWidth)
 		{
@@ -84,7 +84,7 @@ Shader "Chisel/Source/Cable"
 			float3 toEye  = _WorldSpaceCameraPos - centreWS;
 			float3 across = cross(alongWS, toEye);
 			float  len    = length(across);
-			// Seen exactly end-on a rope has no across direction, and no width worth arguing about either
+			// Seen exactly end-on a rope has no across direction, and no width either
 			if (len < 1e-6)
 				return centreWS;
 			across /= len;
@@ -97,13 +97,13 @@ Shader "Chisel/Source/Cable"
 			if (centreCS.w < 1e-5 || edgeCS.w < 1e-5)
 				return centreWS + across * (halfWidth * tangentOS.w);
 
-			// Normalised device coordinates span 2 over _ScreenParams.x pixels. _ScreenParams is the CURRENT target,
+			// Normalised device coordinates span 2 over _ScreenParams.x pixels. _ScreenParams is the current target,
 			// which is what makes this right in every view at once.
 			float2 centreNDC = centreCS.xy / centreCS.w;
 			float2 edgeNDC   = edgeCS.xy   / edgeCS.w;
 			float  halfPx    = length((edgeNDC - centreNDC) * _ScreenParams.xy * 0.5);
 
-			// A pure SCALE of the offset the mesh already implies. At or above the floor it is exactly 1, so a
+			// A pure scale of the offset the mesh already implies. At or above the floor it is exactly 1, so a
 			// rope that does not drop out is left exactly as it is.
 			float wantHalfPx = max(halfPx, _RopeMinPixels * 0.5);
 			float scale      = (halfPx > 1e-6) ? (wantHalfPx / halfPx) : 1.0;
@@ -163,8 +163,8 @@ Shader "Chisel/Source/Cable"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#pragma instancing_options renderinglayer
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -306,8 +306,8 @@ Shader "Chisel/Source/Cable"
 			#pragma shader_feature_local_fragment _ALPHATEST_ON
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
@@ -335,7 +335,7 @@ Shader "Chisel/Source/Cable"
 				UNITY_TRANSFER_INSTANCE_ID(input, output);
 				UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 				// The same expansion as the pass above, or the rope's depth would be a zero-width line while the
-				// frame shows a held-up one, and everything reading camera depth - the fog above all - would measure
+				// frame shows a held-up one, and everything reading camera depth, such as the fog, would measure
 				// a two-metre rope against whatever stands behind it
 				output.positionCS = TransformWorldToHClip(SourceCableExpand(input.positionOS.xyz, input.tangentOS, input.widths.x));
 				output.coord      = SourceCableCoord(input.texcoord);
@@ -372,8 +372,8 @@ Shader "Chisel/Source/Cable"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
 			#pragma multi_compile_instancing
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 

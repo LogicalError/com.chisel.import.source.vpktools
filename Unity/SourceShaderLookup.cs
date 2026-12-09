@@ -60,10 +60,10 @@ namespace Chisel.Import.Source.VPKTools
 			if (s_Lookup.TryGetValue(sourceShaderName, out var shader))
 				return shader;
 
-			// Shader.Find is CASE SENSITIVE, and VMTs spell the same shader every which way -
+			// Shader.Find is case sensitive, and VMTs spell the same shader every which way -
 			// "LightmappedGeneric", "LightMappedGeneric", "lightmappedgeneric", "vertexlitGeneric".
 			// Matching on the VMT's spelling would miss whole families of materials, so the name is
-			// resolved against an index of what the project actually has instead.
+			// resolved against an index of what the project has instead.
 			if (!EnsureIndex().TryGetValue(Canonical(sourceShaderName), out shader))
 				shader = null;
 			s_Lookup[sourceShaderName] = shader;

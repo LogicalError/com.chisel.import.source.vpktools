@@ -10,7 +10,7 @@ namespace Chisel.Import.Source.VPKTools
 	/// untouched, which is what <see cref="SourceTextureImporter"/> needs to keep the mips Valve authored.
 	/// </summary>
 	/// <remarks>
-	/// Layout, which the file states and nothing else does: levels run SMALLEST FIRST, and within a level frame by
+	/// Layout, which the file states and nothing else does: levels run smallest first, and within a level frame by
 	/// frame and then face by face. Unity wants mip 0 first, so <see cref="RawLargestFirst"/> reverses them.
 	/// Only frame 0, face 0 is taken; an animated or cube VTF keeps its first image.
 	/// </remarks>

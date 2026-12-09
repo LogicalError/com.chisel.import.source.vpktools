@@ -3,7 +3,7 @@
 // screen. Each is brightened, sized and turned by where on the screen the light is, and faded by distance, by a light
 // style and by how much of the GlowProxySize sphere around the light is in view.
 //
-// The importer (VmfLensFlare) builds one quad per element and hands each its parameters in the vertex data, so a material
+// A flare is one quad per element, each with its parameters in the vertex data, so a material
 // is only a texture, and every flare in a map shares them.
 Shader "Chisel/Import/LensFlare"
 {
@@ -31,8 +31,8 @@ Shader "Chisel/Import/LensFlare"
 			#pragma target 4.5
 			#pragma vertex SourceLensFlareVertex
 			#pragma fragment SourceLensFlareFragment
-			// A BatchRendererGroup - the GPU Resident Drawer, or Entities Graphics - refuses a pass with no
-			// DOTS_INSTANCING_ON variant, at draw submission rather than at compile, so the symptom is silence.
+			// The GPU Resident Drawer and Entities Graphics draw nothing, and report nothing, for a pass without a
+			// DOTS_INSTANCING_ON variant.
 			#pragma multi_compile _ DOTS_INSTANCING_ON
 
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
